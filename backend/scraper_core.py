@@ -83,17 +83,25 @@ class GoogleMapsScraper:
         options.add_experimental_option('useAutomationExtension', False)
         options.add_argument("--log-level=3")
 
+        chrome_bin = os.environ.get("CHROME_BIN")
+        if chrome_bin and os.path.exists(chrome_bin):
+            options.binary_location = chrome_bin
+
         try:
-            driver_path = ChromeDriverManager().install()
-            if os.path.isdir(driver_path):
-                found_exe = False
-                for root, dirs, files in os.walk(driver_path):
-                    for file in files:
-                        if file.lower() == "chromedriver.exe":
-                            driver_path = os.path.join(root, file)
-                            found_exe = True
-                            break
-                    if found_exe: break
+            env_driver = os.environ.get("CHROMEDRIVER_PATH")
+            if env_driver and os.path.exists(env_driver):
+                driver_path = env_driver
+            else:
+                driver_path = ChromeDriverManager().install()
+                if os.path.isdir(driver_path):
+                    found_exe = False
+                    for root, dirs, files in os.walk(driver_path):
+                        for file in files:
+                            if file.lower() in ("chromedriver.exe", "chromedriver"):
+                                driver_path = os.path.join(root, file)
+                                found_exe = True
+                                break
+                        if found_exe: break
             service = Service(executable_path=driver_path)
             self.driver = webdriver.Chrome(service=service, options=options)
             self.driver.execute_cdp_cmd("Page.addScriptToEvaluateOnNewDocument", {

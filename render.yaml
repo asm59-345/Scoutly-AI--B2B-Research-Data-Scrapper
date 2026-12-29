@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: scoutly-ai-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SCRAPER_HEADLESS
+        value: "true"
+      - key: ALLOWED_ORIGIN_REGEX
+        value: https://.*\.vercel\.app
+      - key: REQUIRE_AUTH_FOR_SCRAPING
+        value: "true"
