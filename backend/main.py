@@ -6,7 +6,7 @@ import datetime
 from pathlib import Path
 from contextlib import asynccontextmanager
 from typing import List, Optional, Literal
-from fastapi import FastAPI, BackgroundTasks, HTTPException, Depends, Query
+from fastapi import FastAPI, BackgroundTasks, HTTPException, Depends, Query, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
@@ -19,6 +19,8 @@ from database.models import ResearchJob, LeadRecord, SavedSearch, User
 import database.models_extended  # noqa: F401 — register additive snapshot/version/audit/soft-delete tables
 from core.concurrency import coordinator
 from routes_intelligence import router as intelligence_router
+from routes_saas import router as saas_router
+from services.auth_service import get_user_by_token
 from services.job_queue import (
     ScrapingRequest,
     active_jobs_progress,
@@ -112,11 +114,20 @@ def get_categories_structure():
 
 
 @app.post("/api/scrape/start")
-def start_lead_generation(payload: ScrapingRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+def start_lead_generation(
+    payload: ScrapingRequest,
+    background_tasks: BackgroundTasks,
+    authorization: Optional[str] = Header(default=None),
+    db: Session = Depends(get_db),
+):
     """
     Initiates asynchronous lead generation workflow.
     Preserves legacy endpoint contract and JOB_<timestamp> ID format (with collision guard).
     """
+    authed_user = get_user_by_token(db, authorization)
+    if os.environ.get("REQUIRE_AUTH_FOR_SCRAPING", "false").lower() == "true" and not authed_user:
+        raise HTTPException(status_code=401, detail="Sign in required to launch scraping jobs.")
+    effective_user_id = authed_user.id if authed_user else payload.user_id
     if not payload.selected_subcategories:
         raise HTTPException(status_code=400, detail="Subcategory array cannot remain empty bounds.")
     if not payload.city or not payload.city.strip():
@@ -138,7 +149,7 @@ def start_lead_generation(payload: ScrapingRequest, background_tasks: Background
     try:
         db_job = ResearchJob(
             id=job_id,
-            user_id=payload.user_id,
+            user_id=effective_user_id,
             project_id=payload.project_id,
             category_group_id=payload.category_group_id,
             selected_subcategories=json.dumps(payload.selected_subcategories),
@@ -527,6 +538,7 @@ def delete_saved_search(search_id: str, db: Session = Depends(get_db)):
 
 
 app.include_router(intelligence_router)
+app.include_router(saas_router)
 
 
 if __name__ == "__main__":

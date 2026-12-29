@@ -28,6 +28,8 @@ export default function CommandPalette({ isOpen, onClose, onNavigate, onToggleTh
       { id: 'about', label: 'About Scoutly AI', group: 'Pages', icon: Info, run: () => onNavigate('about') },
       { id: 'services', label: 'Services Overview', group: 'Pages', icon: Layers, run: () => onNavigate('services') },
       { id: 'how-it-works', label: 'How It Works Guide', group: 'Pages', icon: HelpCircle, run: () => onNavigate('how-it-works') },
+      { id: 'pricing', label: 'Pricing Plans', group: 'Pages', icon: Layers, run: () => onNavigate('pricing') },
+      { id: 'reviews', label: 'Reviews & Feedback', group: 'Pages', icon: Info, run: () => onNavigate('reviews') },
       { id: 'theme', label: `Switch to ${isDark ? 'Light' : 'Dark'} Mode`, group: 'Preferences', icon: isDark ? Sun : Moon, run: onToggleTheme },
     ],
     [isDark, onNavigate, onToggleTheme]

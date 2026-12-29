@@ -7,6 +7,7 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
+  User,
 } from 'lucide-react';
 
 export default function WorkspaceSidebar({
@@ -19,10 +20,11 @@ export default function WorkspaceSidebar({
   systemHealth,
 }) {
   const menuItems = [
+    { id: 'dashboard', label: 'My Dashboard', icon: User },
     { id: 'workspace', label: 'Prospecting', icon: Search },
     { id: 'live', label: 'Live Engine', icon: Terminal, badge: activeJobId && (jobStatusText === 'Running' || jobStatusText === 'Queued') },
     { id: 'saved', label: 'Saved Leads', icon: Bookmark },
-    { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+    { id: 'analytics', label: 'Analytics & ML', icon: BarChart3 },
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 

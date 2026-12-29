@@ -1,108 +1,65 @@
-# Scoutly AI — B2B Research & Lead Intelligence SaaS Platform
+# Scoutly AI — B2B Research & Lead Intelligence Platform
 
-> **"Find the Right Businesses. Discover Better Opportunities."**  
-> An autonomous, evidence-grounded B2B lead intelligence workspace combining conversational query synthesis with deep web contact discovery and explainable prospect qualification.
+Evidence-grounded B2B lead intelligence workspace combining conversational search, Google Maps + authorized SERP fallback, SSRF-safe contact enrichment, ML conversion scoring, personalized dashboards, RAG support chat, and safe spreadsheet exports.
 
----
+![Scoutly AI Pipeline](frontend/public/infographics/pipeline-flow.svg)
 
-## ✨ Overview
+## Key Capabilities
 
-Scoutly AI transforms natural-language queries into structured B2B prospecting workflows backed by FastAPI, SQLite persistence, SSRF-guarded contact enrichment, proxy/concurrency controls, and Prometheus observability.
+- **Auth & Personalized Dashboards:** Email sign-up/sign-in (PBKDF2-SHA256 + hashed SQLite sessions), env-configured OAuth for Google/LinkedIn/GitHub, per-user job history, and monthly quota tracking (`#/dashboard`).
+- **AI Agent & GenAI:** 5-step autonomous workflow (`POST /api/v1/agent/run`: injection guard → intent parse → ML ranking → outreach drafts → insights) with optional `OPENAI_API_KEY` / `GEMINI_API_KEY` and grounded deterministic fallback.
+- **ML Prediction & Recommendations:** Logistic conversion probability with feature contributions (`POST /api/v1/ml/predict-lead`), batch tier donut chart (`GET /api/v1/ml/predict-batch`), and coverage-gap vertical recommendations (`GET /api/v1/ml/recommendations`).
+- **RAG Support Chatbot:** Floating assistant (`POST /api/v1/chat/ask`) indexing `README.md`, `docs/*.md`, FAQs, and live DB counts with source citations.
+- **Working Pricing & Quotas:** `Starter` ($0 · 100 leads), `Growth` ($39/mo annual · 2,500 leads), and `Enterprise` ($159/mo annual · 25,000 leads) persisted in SQLite (`POST /api/v1/billing/select-plan`, Stripe-ready via `STRIPE_SECRET_KEY`).
+- **Reviews, Ratings & Q&A:** Persisted 1–5 star user reviews (`GET/POST /api/v1/reviews`, zero fake testimonials) and full FAQ page (`#/faq`).
+- **Retrieval, Proxy & Observability:** Provider-agnostic `ProxyManager`, circuit breakers, bounded asyncio concurrency, raw hashed snapshots, versioned upserts, soft delete, prompt-injection guards, SSRF protection, CWE-1236 CSV/Excel sanitization, redacted JSON logs, Prometheus `/metrics`, and offline evals (`POST /api/v1/evals/run`).
 
-## 🌟 What is Scoutly AI?
+![Architecture Overview](frontend/public/infographics/architecture-overview.svg)
 
-Scoutly AI transforms manual sales prospecting into an intelligent, autonomous pipeline:
-1. **Conversational Intent Grounding:** Write natural-language queries (e.g. *"Find independent automotive service businesses in Lucknow"*); our deterministic AI parser maps it directly to Master Industry Verticals without hallucinated categories.
-2. **Autonomous Web Discovery:** Headless Selenium automation extracts live commercial listings, physical addresses, phone lines, and corporate websites.
-3. **Deep Web Contact Enrichment:** Crawls `/contact`, `/about`, and `/team` sub-pages to uncover verified business emails and executive leadership names (Founders, CEOs, Directors).
-4. **Transparent Lead Scoring:** 100-point explainability score breaking down evidence for domain authority, active phone, corporate email, and identified decision maker.
-5. **Durable Persistence:** ACID-compliant SQLite / SQLAlchemy store keeping your leads, notes, and search history safe across server restarts.
-6. **Built-in Outreach Assistant:** 1-click tailored cold email and LinkedIn pitch generator (Partnership, Sales, and Introduction styles).
-7. **Artisanal SaaS Architecture:** Clean, responsive multi-page application (Home, About, Services, How It Works, Workspace Hub, and Market Intelligence).
+## Quickstart
 
----
-
-## 🛠️ Complete Technology Stack
-
-- **Frontend:** React 18, Vite 5, TailwindCSS 3 (Obsidian Dark `#090D18` & Warm Off-White `#F8FAFC`), Lucide React, Dynamic Favicon Resolution.
-- **Design System:** Obsidian Intelligence (Generated via Google Stitch MCP).
-- **Backend API:** FastAPI, Uvicorn, Pydantic, SQLAlchemy 2.0+, BeautifulSoup4, Requests.
-- **Automation Core:** Selenium WebDriver, Chrome Headless Engine, OpenPyXL (Times New Roman corporate styling), Pandas.
-- **Security & DevSecOps:** Custom SSRF IP verification layer (blocking RFC1918, loopbacks, and `169.254.169.254`), CWE-1236 spreadsheet formula injection defense.
-- **Testing:** Pytest automated test suite (25 test cases).
-- **Containerization:** Multi-stage Dockerfiles and Docker Compose.
-
----
-
-## 🚀 Quickstart & Setup Guide
-
-### 1. Prerequisites
-- Python 3.10+
-- Node.js 18+ and npm
-- Google Chrome browser (for headless extraction engine)
-
-### 2. Backend Engine Setup
+### Backend (FastAPI + SQLite + Chromium)
 ```bash
 cd backend
 pip install -r requirements.txt
 python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
-- API Health Endpoint: [http://127.0.0.1:8000/api/health](http://127.0.0.1:8000/api/health)
-- Interactive API Documentation (Swagger): [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+- Health: `http://127.0.0.1:8000/api/health`
+- Swagger Docs: `http://127.0.0.1:8000/docs`
+- Prometheus Metrics: `http://127.0.0.1:8000/metrics`
 
-### 3. Frontend Web Application Setup
+### Frontend (React + Vite + TailwindCSS)
 ```bash
 cd frontend
 npm install
 npm run dev -- --host 127.0.0.1 --port 5173
 ```
-- Open the application in your browser at: **[http://127.0.0.1:5173](http://127.0.0.1:5173)**
+- Open `http://127.0.0.1:5173/` (defaults to Home; click **Workspace** or **Sign in**).
 
----
+## Environment Variables
 
-## 🧪 Automated Testing
+Copy [`.env.example`](.env.example) (backend) and [`frontend/.env.example`](frontend/.env.example) (frontend):
+- `ALLOWED_ORIGINS` — comma-separated frontend origins
+- `VITE_API_BASE_URL` — deployed backend container URL for Vercel builds
+- `REQUIRE_AUTH_FOR_SCRAPING` — set `true` in production to enforce Bearer session auth on `/api/scrape/start`
+- `GOOGLE_CLIENT_ID`, `LINKEDIN_CLIENT_ID`, `GITHUB_CLIENT_ID`, `OAUTH_CALLBACK_URL` — enable OAuth buttons
+- `PROXY_MODE`, `PROXY_POOL_DATACENTER`, `PROXY_POOL_RESIDENTIAL`, `PROXY_POOL_MOBILE` — proxy rotation pools
+- `GOOGLE_PLACES_API_KEY`, `SERP_PROVIDER`, `SERPER_API_KEY`, `GOOGLE_CSE_API_KEY`, `GOOGLE_CSE_CX` — authorized retrieval/fallback APIs
+- `OPENAI_API_KEY`, `GEMINI_API_KEY`, `STRIPE_SECRET_KEY` — optional LLM & billing integrations
 
-Run the comprehensive pytest test suite verifying API contracts, SSRF security, sanitization, and outreach generators:
-```bash
-cd backend
-python -m pytest tests -v
-```
+## Automated Tests
 
-### Verified Test Suite Breakdown (30/30 Tests Passing):
-Run from repository root (`pytest.ini` configures `pythonpath = backend`):
+Run from repository root:
 ```bash
 python -m pytest -v
 ```
-- `tests/test_taxonomy.py`: Validates 11 Master Taxonomy verticals and query generation.
-- `tests/test_api_contract.py`: Isolated temp-DB contract tests (legacy routes, cancel, edge-case prompt parsing, bulk-action validation, exports path-traversal guard, saved searches CRUD).
-- `tests/test_sanitization.py`: Formula injection defense (`=`, `+`, `-`, `@`, `\t`, `\r`).
-- `tests/test_security_ssrf.py`: Outbound IP filtering & DNS rebinding protection (offline mocked DNS).
-- `tests/test_ai_service.py`: Grounded prompt parsing, lead qualification scoring, and summarization.
-- `tests/test_outreach.py`: Sales & partnership outreach pitch generation.
-- `tests/test_analytics.py`: Aggregate database query calculations for categories, cities, and jobs.
+Covers taxonomy, API contracts, legacy compatibility, SSRF & DNS rebinding, CWE-1236 sanitization, proxy quarantine, circuit breakers, normalization/conflicts, prompt-injection/grounding guardrails, offline evals, AI agent, ML predictions, reviews, email auth, plan switching, personal dashboard, and RAG chatbot.
 
----
+## Deployment
 
-## 🐳 Docker Deployment
+- **Frontend (Vercel):** Uses [`vercel.json`](vercel.json) to build `frontend/dist` with SPA rewrites. Set `VITE_API_BASE_URL` in Vercel Project Settings.
+- **Backend (Docker / Cloud Run / Render / Railway / Fly.io):** Deploy [`backend/Dockerfile`](backend/Dockerfile) with `ALLOWED_ORIGINS` pointing to your Vercel domain.
 
-Run the complete multi-service stack with a single command:
-```bash
-docker-compose up -d --build
-```
-Access the application at [http://localhost:5173](http://localhost:5173).
+## Documentation
 
----
-
-## 📚 Complete Engineering Documentation
-
-Detailed architecture specifications, security threat models, and operational plans are documented in [`docs/`](./docs):
-- [Product Requirements Document (PRD)](docs/PRD.md)
-- [Technical Requirements Document (TRD)](docs/TRD.md)
-- [System Design & Sequence Flows](docs/SYSTEM_DESIGN.md)
-- [Architecture & Adapter Hierarchy](docs/ARCHITECTURE.md)
-- [API Specification Contract](docs/API.md)
-- [Testing Strategy & Coverage Matrix](docs/TESTING.md)
-- [Deployment, Backup & Rollback Guide](docs/DEPLOYMENT.md)
-- [Security, SSRF & Compliance Controls](docs/SECURITY.md)
-- [Current State Audit](docs/CURRENT_STATE_AUDIT.md)
-- [Implementation Plan](docs/IMPLEMENTATION_PLAN.md)
+Full API reference in [`docs/API.md`](docs/API.md), plus architecture, security, testing, PRD, TRD, and deployment docs in [`docs/`](./docs).

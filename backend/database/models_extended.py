@@ -58,3 +58,35 @@ class IntelligenceAuditEvent(Base):
     resource_id = Column(String(64), nullable=True)
     details_redacted = Column(Text, default="", nullable=False)
     created_at = Column(DateTime, default=_utc_now, nullable=False)
+
+
+class UserReviewRecord(Base):
+    __tablename__ = "user_reviews"
+
+    id = Column(String(64), primary_key=True)
+    author_name = Column(String(120), nullable=False)
+    role_or_company = Column(String(160), default="", nullable=False)
+    rating = Column(Integer, nullable=False)  # 1 to 5
+    comment = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=_utc_now, nullable=False)
+
+
+class AuthUserRecord(Base):
+    __tablename__ = "auth_users"
+
+    id = Column(String(64), primary_key=True)
+    email = Column(String(255), unique=True, nullable=False, index=True)
+    full_name = Column(String(255), default="", nullable=False)
+    password_hash = Column(String(255), default="", nullable=False)
+    provider = Column(String(40), default="email", nullable=False)  # email | google | linkedin | github
+    plan_id = Column(String(40), default="starter", nullable=False)  # starter | growth | enterprise
+    billing_cycle = Column(String(20), default="annual", nullable=False)  # monthly | annual
+    created_at = Column(DateTime, default=_utc_now, nullable=False)
+
+
+class AuthSessionRecord(Base):
+    __tablename__ = "auth_sessions"
+
+    token_hash = Column(String(64), primary_key=True)
+    user_id = Column(String(64), nullable=False, index=True)
+    created_at = Column(DateTime, default=_utc_now, nullable=False)

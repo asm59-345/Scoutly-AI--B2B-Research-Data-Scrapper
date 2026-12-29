@@ -118,7 +118,7 @@ export default function HomePage({ onLaunchWorkspace, onNavigate }) {
         </div>
       </section>
 
-      {/* Workflow — calm numbered columns */}
+      {/* Workflow — calm numbered columns + visual pipeline infographic */}
       <section className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
@@ -132,6 +132,14 @@ export default function HomePage({ onLaunchWorkspace, onNavigate }) {
             <span>Full walkthrough</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
+        </div>
+
+        <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-[#273449] bg-white">
+          <img src="/infographics/pipeline-flow.svg" alt="Scoutly AI end-to-end research pipeline" className="w-full h-auto block" />
+        </div>
+
+        <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-[#273449]">
+          <img src="/infographics/architecture-overview.svg" alt="Scoutly AI production architecture diagram" className="w-full h-auto block" />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 border-t border-slate-200 dark:border-[#273449] pt-6">

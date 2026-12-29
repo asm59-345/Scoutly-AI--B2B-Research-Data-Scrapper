@@ -36,15 +36,23 @@ import HomePage from './pages/HomePage';
 import AboutPage from './pages/AboutPage';
 import ServicesPage from './pages/ServicesPage';
 import HowItWorksPage from './pages/HowItWorksPage';
+import PricingPage from './pages/PricingPage';
+import ReviewsPage from './pages/ReviewsPage';
+import FAQPage from './pages/FAQPage';
+import DashboardPage from './pages/DashboardPage';
 import AnalyticsPage from './pages/AnalyticsPage';
 import WorkspaceSidebar from './components/WorkspaceSidebar';
 import CommandPalette from './components/CommandPalette';
 import LeadDrawer from './components/LeadDrawer';
 import SavedLeadsView from './components/SavedLeadsView';
 import SettingsView from './components/SettingsView';
+import SiteFooter from './components/SiteFooter';
+import AIAgentPanel from './components/AIAgentPanel';
+import AuthModal from './components/AuthModal';
+import SupportChatWidget from './components/SupportChatWidget';
 
-const PUBLIC_ROUTES = new Set(['home', 'about', 'services', 'how-it-works']);
-const APP_ROUTES = new Set(['workspace', 'live', 'saved', 'analytics', 'settings']);
+const PUBLIC_ROUTES = new Set(['home', 'about', 'services', 'how-it-works', 'pricing', 'reviews', 'faq']);
+const APP_ROUTES = new Set(['dashboard', 'workspace', 'live', 'saved', 'analytics', 'settings']);
 
 function parseHashRoute() {
   const hash = window.location.hash.replace(/^#\/?/, '').trim();
@@ -96,6 +104,27 @@ export default function App() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCommandOpen, setIsCommandOpen] = useState(false);
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [authUser, setAuthUser] = useState(null);
+
+  // Restore persisted auth session
+  useEffect(() => {
+    const token = localStorage.getItem('scoutly_auth_token');
+    if (!token) return;
+    apiFetch('/api/v1/auth/me', { headers: { Authorization: `Bearer ${token}` } })
+      .then(setAuthUser)
+      .catch(() => localStorage.removeItem('scoutly_auth_token'));
+  }, []);
+
+  const handleLogout = async () => {
+    const token = localStorage.getItem('scoutly_auth_token');
+    if (token) {
+      await apiFetch('/api/v1/auth/logout', { method: 'POST', headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+    }
+    localStorage.removeItem('scoutly_auth_token');
+    setAuthUser(null);
+    showToast('Signed out');
+  };
 
   const navigate = useCallback((target) => {
     setIsMobileMenuOpen(false);
@@ -392,6 +421,12 @@ export default function App() {
 
   const launchJob = async () => {
     if (!selectedGroup || chosenSubs.length === 0 || !geoInput.city.trim()) return;
+    const token = localStorage.getItem('scoutly_auth_token');
+    if (!authUser || !token) {
+      setIsAuthOpen(true);
+      showToast('Please sign in to launch scraping jobs', 'error');
+      return;
+    }
     setJobStatusText('Queued');
     setScrapedRecords([]);
     setSelectedKeys(new Set());
@@ -401,6 +436,7 @@ export default function App() {
     try {
       const data = await apiFetch('/api/scrape/start', {
         method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           category_group_id: selectedGroup,
           selected_subcategories: chosenSubs,
@@ -554,6 +590,9 @@ export default function App() {
                 { id: 'about', label: 'About' },
                 { id: 'services', label: 'Services' },
                 { id: 'how-it-works', label: 'How It Works' },
+                { id: 'pricing', label: 'Pricing' },
+                { id: 'reviews', label: 'Reviews' },
+                { id: 'faq', label: 'Q&A' },
               ].map(link => (
                 <button
                   key={link.id}
@@ -577,6 +616,13 @@ export default function App() {
             >
               <Command className="w-3.5 h-3.5" />
               <span>Ctrl+K</span>
+            </button>
+
+            <button
+              onClick={() => (authUser ? navigate('dashboard') : setIsAuthOpen(true))}
+              className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-[#273449] text-xs font-medium hover:bg-slate-100 dark:hover:bg-[#111827] hidden sm:inline-flex items-center"
+            >
+              {authUser ? authUser.full_name?.split(' ')[0] || 'Account' : 'Sign in'}
             </button>
 
             <button
@@ -611,7 +657,7 @@ export default function App() {
         {/* Mobile Drawer */}
         {isMobileMenuOpen && (
           <div className="md:hidden border-t border-slate-200 dark:border-[#273449] bg-white dark:bg-[#111827] px-4 py-3 space-y-1 text-xs font-semibold">
-            {['home', 'about', 'services', 'how-it-works', 'workspace', 'live', 'saved', 'analytics', 'settings'].map(id => (
+            {['home', 'about', 'services', 'how-it-works', 'pricing', 'reviews', 'faq', 'dashboard', 'workspace', 'live', 'saved', 'analytics', 'settings'].map(id => (
               <button
                 key={id}
                 onClick={() => navigate(id)}
@@ -633,22 +679,18 @@ export default function App() {
               {publicRoute === 'about' && <AboutPage onLaunchWorkspace={() => navigate('workspace')} />}
               {publicRoute === 'services' && <ServicesPage onLaunchWorkspace={() => navigate('workspace')} />}
               {publicRoute === 'how-it-works' && <HowItWorksPage onLaunchWorkspace={() => navigate('workspace')} />}
+              {publicRoute === 'pricing' && (
+                <PricingPage
+                  authUser={authUser}
+                  onRequireAuth={() => setIsAuthOpen(true)}
+                  onPlanUpdated={(u) => setAuthUser(u)}
+                  onShowToast={showToast}
+                />
+              )}
+              {publicRoute === 'reviews' && <ReviewsPage />}
+              {publicRoute === 'faq' && <FAQPage />}
             </div>
-            <footer className="border-t border-slate-200 dark:border-[#273449] bg-white dark:bg-[#111827] mt-20 py-10">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-[#94A3B8]">
-                <div className="flex items-center space-x-2">
-                  <span className="font-bold text-[#0F172A] dark:text-white">Scoutly AI</span>
-                  <span>·</span>
-                  <span>B2B Research &amp; Lead Intelligence</span>
-                </div>
-                <div className="flex items-center space-x-5">
-                  <button onClick={() => navigate('about')} className="hover:underline">About</button>
-                  <button onClick={() => navigate('services')} className="hover:underline">Services</button>
-                  <button onClick={() => navigate('how-it-works')} className="hover:underline">How It Works</button>
-                  <a href={apiUrl('/docs')} target="_blank" rel="noreferrer" className="hover:underline">API Docs</a>
-                </div>
-              </div>
-            </footer>
+            <SiteFooter onNavigate={navigate} />
           </div>
         ) : (
           <div className="flex-1 flex overflow-hidden">
@@ -672,6 +714,17 @@ export default function App() {
                   </span>
                   <button onClick={fetchHealth} className="underline font-semibold">Retry</button>
                 </div>
+              )}
+
+              {/* TAB 0: PERSONAL DASHBOARD */}
+              {activeTab === 'dashboard' && (
+                <DashboardPage
+                  authUser={authUser}
+                  onRequireAuth={() => setIsAuthOpen(true)}
+                  onLogout={handleLogout}
+                  onInspectJob={inspectHistoricalJob}
+                  onNavigate={navigate}
+                />
               )}
 
               {/* TAB 1: WORKSPACE */}
@@ -706,6 +759,25 @@ export default function App() {
                       </button>
                     </div>
                   </div>
+
+                  {/* Autonomous AI Agent Panel */}
+                  <AIAgentPanel
+                    onShowToast={showToast}
+                    onApplyParsedPlan={(plan) => {
+                      if (plan.category_group_id) {
+                        setSelectedGroup(plan.category_group_id);
+                        if (taxonomy[plan.category_group_id]) setSubCategories(taxonomy[plan.category_group_id].sub);
+                      }
+                      if (Array.isArray(plan.selected_subcategories)) setChosenSubs(plan.selected_subcategories);
+                      setGeoInput({
+                        country: plan.country ?? '',
+                        state: plan.state ?? '',
+                        city: plan.city || defaults.city,
+                      });
+                      if (plan.limit) setMaxLimit(plan.limit);
+                      showToast('Applied agent plan to workspace form');
+                    }}
+                  />
 
                   {/* Saved Search Chips */}
                   {savedSearches.length > 0 && (
@@ -1202,7 +1274,17 @@ export default function App() {
               {/* TAB 4: ANALYTICS */}
               {activeTab === 'analytics' && (
                 <div className="max-w-6xl mx-auto">
-                  <AnalyticsPage onInspectJob={inspectHistoricalJob} />
+                  <AnalyticsPage
+                    onInspectJob={inspectHistoricalJob}
+                    onUseRecommendation={(rec) => {
+                      setSelectedGroup(rec.category_group_id);
+                      if (taxonomy[rec.category_group_id]) setSubCategories(taxonomy[rec.category_group_id].sub);
+                      setChosenSubs(rec.suggested_subcategories || []);
+                      setGeoInput(g => ({ ...g, city: rec.suggested_city || g.city }));
+                      navigate('workspace');
+                      showToast(`Loaded "${rec.category_name}" in ${rec.suggested_city}`);
+                    }}
+                  />
                 </div>
               )}
 
@@ -1222,6 +1304,19 @@ export default function App() {
           </div>
         )}
       </div>
+
+      {/* Auth Modal */}
+      <AuthModal
+        isOpen={isAuthOpen}
+        onClose={() => setIsAuthOpen(false)}
+        onAuthenticated={(u) => {
+          setAuthUser(u);
+          showToast(`Welcome, ${u.full_name || u.email}`);
+        }}
+      />
+
+      {/* RAG Support Chatbot */}
+      <SupportChatWidget />
 
       {/* Lead Profile Drawer */}
       <LeadDrawer
