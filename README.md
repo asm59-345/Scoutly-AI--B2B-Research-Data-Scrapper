@@ -5,15 +5,9 @@
 
 ---
 
-## 📸 Platform Previews & Visuals
+## ✨ Overview
 
-### Obsidian Intelligence Interface (Design System generated via Stitch)
-![Scoutly AI Desktop Preview](frontend/public/illustrations/stitch-hero-preview.png)
-
-### Autonomous Prospecting Workflow
-![Workflow Process Diagram](frontend/public/illustrations/workflow-diagram.svg)
-
----
+Scoutly AI transforms natural-language queries into structured B2B prospecting workflows backed by FastAPI, SQLite persistence, SSRF-guarded contact enrichment, proxy/concurrency controls, and Prometheus observability.
 
 ## 🌟 What is Scoutly AI?
 
@@ -74,11 +68,15 @@ cd backend
 python -m pytest tests -v
 ```
 
-### Verified Test Suite Breakdown (25/25 Tests Passing):
+### Verified Test Suite Breakdown (30/30 Tests Passing):
+Run from repository root (`pytest.ini` configures `pythonpath = backend`):
+```bash
+python -m pytest -v
+```
 - `tests/test_taxonomy.py`: Validates 11 Master Taxonomy verticals and query generation.
-- `tests/test_api_contract.py`: Verifies legacy and extended endpoints.
+- `tests/test_api_contract.py`: Isolated temp-DB contract tests (legacy routes, cancel, edge-case prompt parsing, bulk-action validation, exports path-traversal guard, saved searches CRUD).
 - `tests/test_sanitization.py`: Formula injection defense (`=`, `+`, `-`, `@`, `\t`, `\r`).
-- `tests/test_security_ssrf.py`: Outbound request IP filtering against private/cloud metadata IPs.
+- `tests/test_security_ssrf.py`: Outbound IP filtering & DNS rebinding protection (offline mocked DNS).
 - `tests/test_ai_service.py`: Grounded prompt parsing, lead qualification scoring, and summarization.
 - `tests/test_outreach.py`: Sales & partnership outreach pitch generation.
 - `tests/test_analytics.py`: Aggregate database query calculations for categories, cities, and jobs.

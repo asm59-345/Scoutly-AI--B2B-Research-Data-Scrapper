@@ -8,21 +8,24 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: {
-          50: '#eef2ff',
-          100: '#e0e7ff',
-          500: '#6366f1',
-          600: '#4f46e5',
-          700: '#4338ca',
+        obsidian: {
+          bg: '#090D18',
+          surface: '#111827',
+          elevated: '#182235',
+          border: '#273449',
+          text: '#F8FAFC',
+          muted: '#94A3B8',
         },
-        surface: {
-          light: '#fdfbf7', // warm off-white
-          dark: '#0f172a',  // deep charcoal/slate
-          darkCard: '#1e293b',
-          lightCard: '#ffffff'
-        }
-      }
+        accent: {
+          DEFAULT: '#635BDB',
+          dark: '#7567F8',
+          hover: '#6655E8',
+        },
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+      },
     },
   },
   plugins: [],
-}
+};

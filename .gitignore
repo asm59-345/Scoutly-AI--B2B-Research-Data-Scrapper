@@ -1,3 +1,9 @@
+.env
+.env.*
+!.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
 node_modules
 .venv
 __pycache__
@@ -8,4 +14,10 @@ scoutly.db
 .vite
 frontend/.vite
 dist
+frontend/dist
 *.local
+.pytest_cache
+.vibecheck
+backend/*.xlsx
+Leads_Export_*.csv
+.txt

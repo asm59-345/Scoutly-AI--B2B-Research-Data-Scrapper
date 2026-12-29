@@ -21,6 +21,9 @@ from webdriver_manager.chrome import ChromeDriverManager
 from openpyxl import load_workbook
 from openpyxl.styles import Font
 
+from security.sanitization import sanitize_cell_value
+from security.ssrf import safe_requests_get
+
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s [%(levelname)s] %(message)s',
@@ -158,7 +161,13 @@ class GoogleMapsScraper:
                 elif "phone:tel:" in item_id and not details["Contact Number"]:
                     details["Contact Number"] = elem.text.replace("", "").replace(" ", "").strip()
                 elif "authority" in item_id and not details["Website URL"]:
-                    details["Website URL"] = elem.find_element(By.TAG_NAME, "a").get_attribute("href")
+                    if elem.tag_name.lower() == "a":
+                        details["Website URL"] = elem.get_attribute("href") or ""
+                    else:
+                        try:
+                            details["Website URL"] = elem.find_element(By.TAG_NAME, "a").get_attribute("href") or ""
+                        except Exception:
+                            details["Website URL"] = elem.get_attribute("href") or ""
             if not details["Address"] or not details["Contact Number"] or not details["Website URL"]:
                 self._apply_fallback_locators(details)
         except Exception as e:
@@ -167,16 +176,24 @@ class GoogleMapsScraper:
 
     def _apply_fallback_locators(self, details):
         try:
-            all_elements = self.driver.find_elements(By.CSS_SELECTOR, 'button[class*="CsEnBe"], a[class*="CsEnBe"]')
+            all_elements = self.driver.find_elements(
+                By.CSS_SELECTOR,
+                'button[data-item-id], a[data-item-id], button[aria-label], a[aria-label]'
+            )
             for elem in all_elements:
                 aria_label = elem.get_attribute("aria-label") or ""
-                if "Address:" in aria_label and not details["Address"]:
-                    details["Address"] = aria_label.replace("Address:", "").strip()
-                elif "Phone:" in aria_label and not details["Contact Number"]:
-                    details["Contact Number"] = aria_label.replace("Phone:", "").replace(" ", "").strip()
-                elif "Website:" in aria_label and not details["Website URL"]:
-                    details["Website URL"] = elem.get_attribute("href")
-        except Exception: pass
+                item_id = elem.get_attribute("data-item-id") or ""
+                if not details["Address"] and ("Address:" in aria_label or "address" in item_id):
+                    details["Address"] = (aria_label.replace("Address:", "") if "Address:" in aria_label else elem.text).strip()
+                elif not details["Contact Number"] and ("Phone:" in aria_label or item_id.startswith("phone:tel:")):
+                    raw_phone = item_id.replace("phone:tel:", "") if item_id.startswith("phone:tel:") else aria_label.replace("Phone:", "")
+                    details["Contact Number"] = raw_phone.replace(" ", "").strip()
+                elif not details["Website URL"] and ("Website:" in aria_label or "authority" in item_id):
+                    href = elem.get_attribute("href") or ""
+                    if href.startswith("http"):
+                        details["Website URL"] = href
+        except Exception:
+            pass
 
     def crawl_website_for_contacts(self, website_url):
         if not website_url or "google.com" in website_url: return "", ""
@@ -185,16 +202,16 @@ class GoogleMapsScraper:
         headers = {"User-Agent": USER_AGENT}
         discovered_emails, possible_personnel = set(), set()
         try:
-            res = requests.get(website_url, headers=headers, timeout=REQUESTS_TIMEOUT, verify=False)
-            if res.status_code == 200:
+            res = safe_requests_get(website_url, headers=headers, timeout=REQUESTS_TIMEOUT)
+            if res is not None and res.status_code == 200:
                 self._parse_page_content(res.text, discovered_emails, possible_personnel)
                 soup = BeautifulSoup(res.text, 'html.parser')
                 links = [urllib.parse.urljoin(website_url, a['href']) for a in soup.find_all('a', href=True)
                          if any(k in a['href'].lower() for k in ["contact", "about", "team", "management"])]
                 for link in list(set(links))[:2]:
                     try:
-                        sub_res = requests.get(link, headers=headers, timeout=REQUESTS_TIMEOUT, verify=False)
-                        if sub_res.status_code == 200:
+                        sub_res = safe_requests_get(link, headers=headers, timeout=REQUESTS_TIMEOUT)
+                        if sub_res is not None and sub_res.status_code == 200:
                             self._parse_page_content(sub_res.text, discovered_emails, possible_personnel)
                     except Exception: continue
         except Exception: pass
@@ -206,9 +223,11 @@ class GoogleMapsScraper:
         return primary_email, primary_owner
 
     def _parse_page_content(self, html_text, email_set, personnel_set):
-        for email in EMAIL_REGEX.findall(html_text):
-            if not any(j in email.lower() for j in [".png", ".jpg", ".jpeg", "example.com", "w3.org"]):
-                email_set.add(email.strip())
+        cleaned_html = re.sub(r'\\?u003[ceCE]|%20|%3[ceCE]', ' ', html_text)
+        for email in EMAIL_REGEX.findall(cleaned_html):
+            email_clean = email.strip().lstrip(".-_+")
+            if not any(j in email_clean.lower() for j in [".png", ".jpg", ".jpeg", "example.com", "w3.org"]):
+                email_set.add(email_clean)
         soup = BeautifulSoup(html_text, 'html.parser')
         text = re.sub(r'\s+', ' ', soup.get_text(separator=' '))
         for pattern in CONTACT_PERSON_PATTERNS:
@@ -224,6 +243,9 @@ class GoogleMapsScraper:
         for c in cols:
             if c not in df.columns: df[c] = ""
         df = df[cols].fillna("")
+        for c in cols:
+            if c != "Sl.":
+                df[c] = df[c].apply(sanitize_cell_value)
         safe_filename = re.sub(r'[\\/*?:"<>|]', "", self.active_excel_filename).strip()
         df.to_excel(safe_filename, index=False)
         self._apply_corporate_styling(safe_filename)

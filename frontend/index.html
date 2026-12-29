@@ -3,9 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GestureAI Maps Data Lead Harvester</title>
+    <meta name="description" content="Scoutly AI — B2B Research & Lead Intelligence Platform. Discover businesses, enrich verified contacts, and export clean lead lists." />
+    <title>Scoutly AI — B2B Research &amp; Lead Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem('scoutly_theme') || 'dark';
+          var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) document.documentElement.classList.add('dark');
+          else document.documentElement.classList.remove('dark');
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
   </head>
-  <body class="bg-gray-900 text-gray-100">
+  <body class="bg-[#F8FAFC] dark:bg-[#090D18] text-[#0F172A] dark:text-[#F8FAFC]">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

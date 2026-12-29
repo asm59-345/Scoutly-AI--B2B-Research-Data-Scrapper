@@ -3,12 +3,45 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply bg-[#f8f9fa] text-slate-900 transition-colors duration-200 antialiased;
+    @apply bg-[#F8FAFC] text-[#0F172A] dark:bg-[#090D18] dark:text-[#F8FAFC] antialiased transition-colors duration-200;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
-  
-  .dark body {
-    @apply bg-[#0b0f17] text-slate-100;
+
+  *:focus-visible {
+    @apply outline-none ring-2 ring-[#635BDB] dark:ring-[#7567F8] ring-offset-2 ring-offset-[#F8FAFC] dark:ring-offset-[#090D18];
+  }
+}
+
+@layer utilities {
+  .animate-fade-in {
+    animation: scoutlyFadeIn 0.2s ease-out both;
+  }
+
+  .animate-slide-up {
+    animation: scoutlySlideUp 0.22s ease-out both;
+  }
+}
+
+@keyframes scoutlyFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scoutlySlideUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -1,243 +1,171 @@
 import React from 'react';
-import { 
-  Sparkles, 
-  ArrowRight, 
-  CheckCircle, 
-  Search, 
-  Globe, 
-  ShieldCheck, 
-  Layers, 
-  Database, 
-  Zap, 
-  Users, 
-  BarChart, 
-  ChevronRight,
-  Target,
-  FileSpreadsheet
-} from 'lucide-react';
+import { ArrowRight, Search, Globe, FileSpreadsheet, ShieldCheck, ArrowUpRight } from 'lucide-react';
+
+const SAMPLE_ROWS = [
+  { name: 'Example Auto Care', category: 'Auto Repair Shops', phone: '+91 522 000 0101', email: 'Listed on site', score: 75 },
+  { name: 'City Motors Service', category: 'Auto Repair Shops', phone: '+91 522 000 0142', email: 'Not listed', score: 50 },
+  { name: 'Indira Garage Works', category: 'Auto Repair Shops', phone: 'Not listed', email: 'Not listed', score: 25 },
+];
 
 export default function HomePage({ onLaunchWorkspace, onNavigate }) {
   return (
-    <div className="space-y-24 py-8 animate-in fade-in duration-300">
-      
-      {/* SECTION 1: HERO */}
-      <section className="relative overflow-hidden pt-6 pb-12 sm:pt-12 sm:pb-16 border-b border-slate-200/80 dark:border-slate-800/80">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold text-indigo-700 dark:text-indigo-400">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Next-Gen B2B Lead Intelligence</span>
+    <div className="max-w-5xl mx-auto py-14 sm:py-20 space-y-24 animate-fade-in">
+      {/* Hero */}
+      <section className="space-y-10">
+        <div className="max-w-2xl space-y-5">
+          <p className="text-xs font-medium text-slate-500 dark:text-[#94A3B8]">
+            B2B Research &amp; Lead Intelligence
+          </p>
+          <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] leading-[1.12] text-[#0F172A] dark:text-[#F8FAFC]">
+            Find local businesses and turn public details into clean lead lists.
+          </h1>
+          <p className="text-sm sm:text-base text-slate-600 dark:text-[#94A3B8] leading-relaxed max-w-xl">
+            Describe a market in plain English or pick an industry and city. Scoutly AI collects listings, checks public contact pages, scores completeness, and exports spreadsheet-safe CSV and Excel files.
+          </p>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              onClick={onLaunchWorkspace}
+              className="px-5 py-2.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white dark:bg-[#F8FAFC] dark:hover:bg-slate-200 dark:text-[#0F172A] text-sm font-medium inline-flex items-center space-x-2 transition"
+            >
+              <span>Open workspace</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => onNavigate('how-it-works')}
+              className="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-[#273449] hover:bg-slate-100 dark:hover:bg-[#111827] text-sm font-medium transition"
+            >
+              How it works
+            </button>
+          </div>
+        </div>
+
+        {/* Clean product preview built with real UI chrome (labeled as illustrative sample) */}
+        <div className="rounded-xl border border-slate-200 dark:border-[#273449] bg-white dark:bg-[#111827] overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-slate-200 dark:border-[#273449] bg-slate-50 dark:bg-[#090D18] flex items-center justify-between gap-4">
+            <div className="flex items-center space-x-2 text-xs text-slate-500 dark:text-[#94A3B8] truncate">
+              <Search className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate font-mono text-[11px]">Auto repair shops in Lucknow, Uttar Pradesh</span>
             </div>
-
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.1]">
-              Find the Right Businesses. <br />
-              <span className="text-indigo-600 dark:text-indigo-400">Discover Better Opportunities.</span>
-            </h1>
-
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-              Scoutly AI transforms natural language into intelligent B2B prospecting workflows, helping you discover businesses, extract verified contact information, and build actionable lead lists in minutes.
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-              <button
-                onClick={onLaunchWorkspace}
-                className="px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center justify-center space-x-2 shadow-lg shadow-indigo-600/20 transition group"
-              >
-                <span>Start Prospecting</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition" />
-              </button>
-
-              <button
-                onClick={() => onNavigate('how-it-works')}
-                className="px-6 py-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-200 font-semibold text-sm transition text-center"
-              >
-                Explore How It Works
-              </button>
-            </div>
-
-            <div className="pt-6 flex flex-wrap items-center gap-6 text-xs text-slate-500 dark:text-slate-400">
-              <div className="flex items-center space-x-2">
-                <CheckCircle className="w-4 h-4 text-emerald-500" />
-                <span>Zero Hallucinations</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <CheckCircle className="w-4 h-4 text-emerald-500" />
-                <span>Deep Website Enrichment</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <CheckCircle className="w-4 h-4 text-emerald-500" />
-                <span>Instant Spreadsheet Export</span>
-              </div>
-            </div>
+            <span className="text-[11px] text-slate-400 shrink-0">Illustrative layout</span>
           </div>
 
-          {/* Hero Visual Illustration & Mockup Generated via Stitch */}
-          <div className="lg:col-span-5 relative space-y-4">
-            <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-2xl group">
-              <img 
-                src="/illustrations/stitch-hero-preview.png" 
-                alt="Scoutly AI Obsidian Intelligence Interface"
-                className="w-full h-80 object-cover object-top transition duration-300 group-hover:scale-[1.02]" 
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#090D18] via-transparent to-transparent opacity-60 pointer-events-none" />
-              <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[11px] font-mono text-slate-300 backdrop-blur-md bg-slate-900/60 p-2 rounded-xl border border-white/10">
-                <span className="flex items-center space-x-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>Stitch Concept · Obsidian Intelligence</span>
-                </span>
-                <span className="text-indigo-400 font-semibold">Live Prototype</span>
-              </div>
-            </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-[#273449] text-[11px] font-medium text-slate-500 dark:text-[#94A3B8]">
+                  <th className="py-2.5 px-4">Business</th>
+                  <th className="py-2.5 px-4">Category</th>
+                  <th className="py-2.5 px-4">Phone</th>
+                  <th className="py-2.5 px-4">Public Email</th>
+                  <th className="py-2.5 px-4 text-right">Completeness</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-[#273449]/60">
+                {SAMPLE_ROWS.map((row) => (
+                  <tr key={row.name} className="text-slate-700 dark:text-slate-200">
+                    <td className="py-3 px-4 font-medium">{row.name}</td>
+                    <td className="py-3 px-4 text-slate-500 dark:text-[#94A3B8]">{row.category}</td>
+                    <td className="py-3 px-4 font-mono text-[11px] text-slate-500 dark:text-[#94A3B8]">{row.phone}</td>
+                    <td className="py-3 px-4 text-slate-500 dark:text-[#94A3B8]">{row.email}</td>
+                    <td className="py-3 px-4 text-right font-mono text-[11px]">{row.score}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-
         </div>
       </section>
 
-      {/* SECTION 2: PLATFORM CAPABILITIES */}
-      <section className="space-y-8">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-            Platform Capabilities
-          </h2>
-          <p className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Engineered for Modern B2B Prospecting
-          </p>
+      {/* Capabilities — clean 2x2 hairline grid */}
+      <section className="space-y-6">
+        <div className="space-y-1">
+          <h2 className="text-xl font-semibold tracking-[-0.02em]">What Scoutly handles</h2>
+          <p className="text-sm text-slate-500 dark:text-[#94A3B8]">Focused tools for repeatable market research without bloated dashboards.</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 border border-slate-200 dark:border-[#273449] rounded-xl overflow-hidden bg-white dark:bg-[#111827] divide-y sm:divide-y-0 divide-slate-200 dark:divide-[#273449]">
           {[
             {
-              icon: Sparkles,
-              title: "AI-Powered Discovery",
-              description: "Convert freeform natural language queries into validated business search parameters automatically."
-            },
-            {
               icon: Search,
-              title: "Smart Lead Extraction",
-              description: "Automate deep discovery across Google Maps feeds with resilient pagination and duplicate filtering."
+              title: 'Structured discovery',
+              desc: 'Map natural-language prompts directly to 11 industry verticals and geographic targets before running a job.',
             },
             {
               icon: Globe,
-              title: "Deep Web Enrichment",
-              description: "Crawl target company websites (/contact, /about) to identify executive names and official business emails."
+              title: 'Public contact lookup',
+              desc: 'Inspect company contact and about pages through SSRF-guarded, TLS-verified requests to capture emails and names.',
             },
             {
-              icon: Database,
-              title: "Persistent Lead Management",
-              description: "Durable SQLite database persistence, custom tag tagging, explainable qualification scores, and CSV/Excel export."
-            }
-          ].map((feat, i) => (
-            <div key={i} className="p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#111726] shadow-sm hover:border-indigo-300 dark:hover:border-indigo-700 transition space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
-                <feat.icon className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">{feat.title}</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{feat.description}</p>
+              icon: ShieldCheck,
+              title: 'Source-backed records',
+              desc: 'Every lead is scored transparently on website, phone, email, and contact presence. Missing fields stay blank.',
+            },
+            {
+              icon: FileSpreadsheet,
+              title: 'Clean exports & storage',
+              desc: 'Save, filter, pin, tag, and export deduplicated leads to formula-safe CSV or styled Excel workbooks.',
+            },
+          ].map((item, idx) => (
+            <div
+              key={item.title}
+              className={`p-6 space-y-2 ${idx < 2 ? 'sm:border-b sm:border-slate-200 sm:dark:border-[#273449]' : ''} ${idx % 2 === 0 ? 'sm:border-r sm:border-slate-200 sm:dark:border-[#273449]' : ''}`}
+            >
+              <item.icon className="w-4 h-4 text-slate-500 dark:text-[#94A3B8]" />
+              <h3 className="text-sm font-semibold">{item.title}</h3>
+              <p className="text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed">{item.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* SECTION 3: HOW IT WORKS PREVIEW */}
-      <section className="p-8 sm:p-12 rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#111726]/60 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      {/* Workflow — calm numbered columns */}
+      <section className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              Workflow Process
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">
-              From Natural Language to Qualified Prospects
-            </h2>
+            <h2 className="text-xl font-semibold tracking-[-0.02em]">How a run works</h2>
+            <p className="text-sm text-slate-500 dark:text-[#94A3B8] mt-1">Four predictable steps from query to spreadsheet.</p>
           </div>
           <button
             onClick={() => onNavigate('how-it-works')}
-            className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center space-x-1"
+            className="text-xs font-medium text-slate-600 dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white inline-flex items-center space-x-1"
           >
-            <span>Read Complete Workflow</span>
-            <ChevronRight className="w-4 h-4" />
+            <span>Full walkthrough</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 border-t border-slate-200 dark:border-[#273449] pt-6">
           {[
-            { step: "01", title: "Describe Your Market", desc: "Type in plain English what companies and geography you are targeting." },
-            { step: "02", title: "Intent Parsing", desc: "Scoutly AI grounds your criteria into structured taxonomy verticals." },
-            { step: "03", title: "Discover & Enrich", desc: "Autonomous browser automation scrapes listings and extracts email/executive details." },
-            { step: "04", title: "Review & Export", desc: "Inspect verified records, preview customized cold pitches, and download to CSV." }
-          ].map((item, idx) => (
-            <div key={idx} className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
-              <span className="font-mono text-xl font-black text-indigo-600 dark:text-indigo-400">{item.step}</span>
-              <h4 className="text-sm font-bold text-slate-900 dark:text-white">{item.title}</h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{item.desc}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Visual Workflow Diagram */}
-        <div className="pt-4">
-          <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-md">
-            <img 
-              src="/illustrations/workflow-diagram.svg" 
-              alt="Autonomous B2B Prospecting Pipeline Architecture" 
-              className="w-full h-auto object-cover"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 4: USE CASES */}
-      <section className="space-y-6">
-        <div className="text-center max-w-xl mx-auto space-y-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-            Who Scoutly AI Serves
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-            Built for Revenue & Growth Teams
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            {
-              title: "B2B Outbound Sales & SDRs",
-              desc: "Quickly build verified lists of corporate decision makers and key personnel with direct phone and email records."
-            },
-            {
-              title: "Growth Marketers & Agencies",
-              desc: "Target local niche commerce and service providers with precision geographic and vertical scoping."
-            },
-            {
-              title: "Market Researchers & Analysts",
-              desc: "Gauge commercial market density, website footprint coverage, and digital presence across targeted cities."
-            }
-          ].map((useCase, i) => (
-            <div key={i} className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111726] space-y-2">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">{useCase.title}</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{useCase.desc}</p>
+            { n: '01', title: 'Describe market', desc: 'Type a plain-English query or choose categories and city directly.' },
+            { n: '02', title: 'Confirm scope', desc: 'Review mapped subcategories, city, result limit, and browser mode.' },
+            { n: '03', title: 'Collect & enrich', desc: 'Track live logs and stop safely anytime if you already have enough leads.' },
+            { n: '04', title: 'Review & export', desc: 'Filter saved records, add notes or tags, draft emails, and download CSV/XLSX.' },
+          ].map((s) => (
+            <div key={s.n} className="space-y-1.5">
+              <span className="font-mono text-[11px] text-slate-400">{s.n}</span>
+              <h3 className="text-sm font-semibold">{s.title}</h3>
+              <p className="text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed">{s.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* SECTION 5: FINAL CTA */}
-      <section className="p-10 rounded-3xl bg-indigo-600 text-white text-center space-y-4 shadow-xl shadow-indigo-600/10">
-        <h2 className="text-3xl sm:text-4xl font-black tracking-tight">
-          Your Next Business Opportunity Starts Here.
-        </h2>
-        <p className="text-sm text-indigo-100 max-w-xl mx-auto">
-          Experience frictionless B2B prospecting with AI-guided query intelligence and deep web contact discovery.
-        </p>
+      {/* Restrained CTA */}
+      <section className="rounded-xl border border-slate-200 dark:border-[#273449] bg-white dark:bg-[#111827] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-base font-semibold">Start a research run</h2>
+          <p className="text-xs text-slate-500 dark:text-[#94A3B8] mt-1">
+            Connects directly to your local FastAPI engine and SQLite lead store.
+          </p>
+        </div>
         <button
           onClick={onLaunchWorkspace}
-          className="px-8 py-3.5 rounded-xl bg-white text-indigo-700 hover:bg-slate-100 font-bold text-sm shadow-md transition inline-flex items-center space-x-2"
+          className="px-5 py-2.5 rounded-lg bg-[#635BDB] dark:bg-[#7567F8] hover:bg-[#6655E8] text-white text-xs font-medium inline-flex items-center justify-center space-x-1.5 shrink-0 transition"
         >
-          <span>Launch Scoutly AI</span>
-          <ArrowRight className="w-4 h-4" />
+          <span>Open workspace</span>
+          <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </section>
-
     </div>
   );
 }
-

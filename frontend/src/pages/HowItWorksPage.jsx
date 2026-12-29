@@ -1,123 +1,82 @@
 import React from 'react';
-import { 
-  Sparkles, 
-  Search, 
-  SlidersHorizontal, 
-  Play, 
-  CheckCircle, 
-  Download,
-  ArrowRight
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+
+const STEPS = [
+  {
+    num: '01',
+    title: 'Enter a target market',
+    desc: 'Write a plain-English request or jump straight to the category dropdown.',
+    sample: 'Find 25 dental clinics in New Delhi, Delhi, India',
+  },
+  {
+    num: '02',
+    title: 'Review parsed parameters',
+    desc: 'Scoutly maps your text to the 11-vertical taxonomy and extracts city, state, country, and limit.',
+    sample: 'Health & Medicine -> Dental Clinics | New Delhi, Delhi, India | Limit: 25',
+  },
+  {
+    num: '03',
+    title: 'Adjust scope & save presets',
+    desc: 'Toggle individual subcategories, set browser mode, and optionally save reusable search presets.',
+    sample: 'Headless: On | Subcategories: 1 selected',
+  },
+  {
+    num: '04',
+    title: 'Monitor live progress',
+    desc: 'Follow real-time logs, elapsed runtime, and discovered rows. Cancel safely at any time.',
+    sample: 'Status: Running -> Completed | Job ID persisted across browser refresh',
+  },
+  {
+    num: '05',
+    title: 'Qualify, tag & draft outreach',
+    desc: 'Open any record drawer to inspect source details, add notes, pin priority leads, or copy a draft email.',
+    sample: 'Score rubric: Website (30) + Phone (25) + Email (25) + Contact (20)',
+  },
+  {
+    num: '06',
+    title: 'Export clean lists',
+    desc: 'Download filtered or selected leads as formula-safe CSV, or grab generated .xlsx workbooks from Settings.',
+    sample: 'Scoutly_Saved_Leads.csv (CWE-1236 sanitized)',
+  },
+];
 
 export default function HowItWorksPage({ onLaunchWorkspace }) {
-  const steps = [
-    {
-      num: "01",
-      icon: Sparkles,
-      title: "Step 1: Enter Your Business Requirements",
-      desc: "Begin with a plain-English prompt or select directly from our Master Taxonomy.",
-      example: "Find independent automotive service businesses in Lucknow and identify publicly listed company contact details.",
-      detail: "Scoutly AI accepts conversational descriptions, identifying both the target commercial activity and geographic bounds."
-    },
-    {
-      num: "02",
-      icon: Search,
-      title: "Step 2: AI Intent Parsing & Taxonomy Mapping",
-      desc: "Your unstructured prompt is evaluated by our deterministic parser.",
-      example: "Parsed Output -> Category: Automotive (Car Dealerships, Auto Repair Shops) | Location: Lucknow, UP, India.",
-      detail: "We match tokens strictly against our 11 industry verticals without generating imaginary classifications."
-    },
-    {
-      num: "03",
-      icon: SlidersHorizontal,
-      title: "Step 3: Fine-Tune Geographic Scope & Options",
-      desc: "Customize research boundaries, results count, and browser modes before firing the crawler.",
-      example: "City: Lucknow | Limit: 20 per sub-sector | Mode: Silent Headless",
-      detail: "Review and edit pre-populated cities, states, and sub-category checklists directly in the Workspace interface."
-    },
-    {
-      num: "04",
-      icon: Play,
-      title: "Step 4: Launch Real-Time Prospecting Pipeline",
-      desc: "The autonomous browser automation starts harvesting listings from Google Maps.",
-      example: "Worker spawns -> Navigates to feeds -> Extracts business titles, addresses, phones, and websites.",
-      detail: "Watch progress stream into the live console with real-time logs and active elapsed timer."
-    },
-    {
-      num: "05",
-      icon: CheckCircle,
-      title: "Step 5: Deep Website Enrichment & Contact Parsing",
-      desc: "For every business with an active URL, our SSRF-safe crawler visits sub-pages.",
-      example: "Visits /contact and /about -> Prioritizes emails (ceo@, info@) -> Matches executive names (Founders, MDs).",
-      detail: "Identified data is assigned a 100-point transparent quality score based on verified signals."
-    },
-    {
-      num: "06",
-      icon: Download,
-      title: "Step 6: Review, Draft Pitch & Export Clean Data",
-      desc: "Manage leads inside the table, generate cold email pitches, and export.",
-      example: "Generate 1-click sales draft -> Export formula-injection-safe CSV or styled Excel file.",
-      detail: "All records are automatically persisted in your local SQLite store for durable review."
-    }
-  ];
-
   return (
-    <div className="max-w-4xl mx-auto py-12 space-y-12 animate-in fade-in duration-300">
-      
-      {/* Header */}
-      <div className="text-center space-y-3 max-w-2xl mx-auto">
-        <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-          Step-by-Step Guide
-        </span>
-        <h1 className="text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-          How Scoutly AI Works
+    <div className="max-w-3xl mx-auto py-14 sm:py-20 space-y-12 animate-fade-in">
+      <header className="space-y-3">
+        <p className="text-xs font-medium text-slate-500 dark:text-[#94A3B8]">How it works</p>
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em]">
+          From search prompt to spreadsheet in six steps
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          Follow the end-to-end journey from initial natural-language prompt to verified, enriched leads in your CRM or spreadsheet.
+        <p className="text-sm text-slate-600 dark:text-[#94A3B8] leading-relaxed">
+          Every stage uses the real backend endpoints with clear status feedback and no hidden defaults.
         </p>
-      </div>
+      </header>
 
-      {/* Steps List */}
-      <div className="space-y-6">
-        {steps.map((st, i) => (
-          <div key={i} className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111726] shadow-sm flex flex-col md:flex-row items-start gap-5">
-            <div className="flex items-center space-x-3 shrink-0">
-              <span className="font-mono text-2xl font-black text-indigo-600 dark:text-indigo-400">
-                {st.num}
-              </span>
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
-                <st.icon className="w-5 h-5" />
-              </div>
+      <ol className="border-l border-slate-200 dark:border-[#273449] ml-3 space-y-8">
+        {STEPS.map((step) => (
+          <li key={step.num} className="pl-6 relative space-y-2">
+            <span className="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-white dark:bg-[#090D18] border border-slate-300 dark:border-[#273449] flex items-center justify-center font-mono text-[8px] text-slate-500">
+              {step.num[1]}
+            </span>
+            <h2 className="text-sm font-semibold">{step.title}</h2>
+            <p className="text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed">{step.desc}</p>
+            <div className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#111827] border border-slate-200 dark:border-[#273449] font-mono text-[11px] text-slate-600 dark:text-slate-300">
+              {step.sample}
             </div>
-
-            <div className="space-y-2 flex-1">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">{st.title}</h3>
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{st.desc}</p>
-              
-              <div className="p-3 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200/60 dark:border-slate-800 text-xs font-mono text-slate-700 dark:text-slate-300">
-                {st.example}
-              </div>
-
-              <p className="text-[11px] text-slate-400 leading-relaxed pt-1">{st.detail}</p>
-            </div>
-          </div>
+          </li>
         ))}
-      </div>
+      </ol>
 
-      {/* Launch CTA */}
-      <div className="p-8 rounded-2xl bg-indigo-600 text-white text-center space-y-3">
-        <h2 className="text-2xl font-bold">Ready to launch your first research run?</h2>
-        <p className="text-xs text-indigo-100">Step directly into the prospecting workspace and begin discovery.</p>
+      <div className="pt-2">
         <button
           onClick={onLaunchWorkspace}
-          className="px-6 py-3 rounded-xl bg-white text-indigo-700 hover:bg-slate-100 font-bold text-xs shadow-md transition inline-flex items-center space-x-2"
+          className="px-5 py-2.5 rounded-lg bg-[#635BDB] dark:bg-[#7567F8] hover:bg-[#6655E8] text-white text-xs font-medium inline-flex items-center space-x-2 transition"
         >
-          <span>Open Prospecting Workspace</span>
-          <ArrowRight className="w-4 h-4" />
+          <span>Open workspace</span>
+          <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
-
     </div>
   );
 }
-

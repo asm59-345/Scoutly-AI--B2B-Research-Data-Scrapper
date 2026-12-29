@@ -37,8 +37,7 @@ class OutreachService:
             body = (
                 f"{salutation}\n\n"
                 f"I noticed {firm_name} is actively expanding in the {clean_cat} sector.\n\n"
-                f"We help leaders in your domain streamline client acquisition and optimize operational intelligence. "
-                f"We recently helped comparable companies increase qualified prospect pipeline by 35% within 60 days.\n\n"
+                f"We help teams in the {clean_cat} sector streamline business research and structure prospect outreach using publicly available company data.\n\n"
                 f"Do you have 10 minutes this Thursday or Friday for a quick conversation?\n\n"
                 f"Best regards,\n"
                 f"Growth & Strategy Team"
