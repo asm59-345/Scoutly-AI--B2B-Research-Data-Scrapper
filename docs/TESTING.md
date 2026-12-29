@@ -1,59 +1,39 @@
-# Testing Strategy & Verification Report — Scoutly AI
+# Scoutly AI — Testing & Evaluation
 
-## 1. Test Architecture Overview
+## 1. Test Execution Commands
 
-The automated test suite covers unit logic, contract schemas, data sanitization, and security vulnerability regressions.
+```powershell
+# Backend test suite (configured via pytest.ini: pythonpath = backend)
+python -m pytest -v
 
-| Test Module | Coverage Domain | Status |
-|-------------|-----------------|--------|
-| `tests/test_taxonomy.py` | Validates 11 Master Taxonomy verticals and query generation format. | **PASSED** (2/2) |
-| `tests/test_sanitization.py` | Formula injection defense (`=`, `+`, `-`, `@`, `\t`, `\r`). | **PASSED** (3/3) |
-| `tests/test_security_ssrf.py` | Outbound request IP filtering against private, loopback, and metadata IPs. | **PASSED** (5/5) |
-| `tests/test_ai_service.py` | Grounded prompt parsing, lead qualification scoring, and summarization. | **PASSED** (4/4) |
-| `tests/test_api_contract.py` | Legacy and extended FastAPI request/response contracts and schemas. | **PASSED** (5/5) |
-| **Frontend Production Build** | Vite production bundle compilation and syntax validation. | **PASSED** |
-
----
-
-## 2. Test Execution Command
-
-To execute the test suite:
-
-```bash
-cd backend
-python -m pytest tests -v
-```
-
-### Verified Baseline Test Output:
-```
-============================= test session starts =============================
-platform win32 -- Python 3.14.7, pytest-9.1.1
-collected 19 items
-
-tests\test_ai_service.py ....                                            [ 21%]
-tests\test_api_contract.py .....                                         [ 47%]
-tests\test_sanitization.py ...                                           [ 63%]
-tests\test_security_ssrf.py .....                                        [ 89%]
-tests\test_taxonomy.py ..                                                [100%]
-
-======================= 19 passed, 2 warnings in 9.70s ========================
-```
-
----
-
-## 3. Frontend Build Verification
-
-```bash
+# Frontend production build verification
 cd frontend
 npm run build
 ```
 
-### Build Result:
-```
-✓ 2044 modules transformed.
-dist/index.html                   0.46 kB │ gzip:  0.32 kB
-dist/assets/index-kyQ5_6jf.css   26.47 kB │ gzip:  5.16 kB
-dist/assets/index-Btl9ueq-.js   193.11 kB │ gzip: 57.23 kB
-✓ built in 4.71s
-```
+## 2. Latest Verified Results
 
+- **Pytest:** **43 / 43 passed** in `7.79s` (8 upstream deprecation warnings from `starlette.testclient`/`httpx` and SQLAlchemy `utcnow` column defaults).
+- **Offline Evals (`POST /api/v1/evals/run`):** **1.0 / 1.0 (`passed_all: true`)** across 5 deterministic fixtures.
+- **Frontend Build (`npm run build`):** **PASS** (2,064 modules, `4.31s`).
+- **Live Google Maps Probe** (`"Software Companies in Lucknow, Uttar Pradesh, India"`, `limit=3`, headless Chromium): `3 / 3` Website URLs, `2 / 3` phones, `3 / 3` addresses, `1 / 3` email (triggered `\u003e` escape cleanup fix).
+
+## 3. Test Module Inventory (10 Modules, 43 Tests)
+
+| Module | Coverage |
+|---|---|
+| `test_taxonomy.py` | 11 `MASTER_TAXONOMY` verticals & query string format |
+| `test_api_contract.py` | Legacy & v1 routes, temp SQLite isolation, cancel, parser edge cases, bulk-action validation, exports path-traversal guard, saved-search CRUD |
+| `test_sanitization.py` | CWE-1236 formula-injection escaping |
+| `test_security_ssrf.py` | Blocked private/loopback/metadata IPs, schemes, mocked DNS validation, DNS rebinding rejection |
+| `test_ai_service.py` | Prompt parsing, 100-pt explainable lead scoring, grounded summarization |
+| `test_outreach.py` | Outreach pitch templates & bulk-action validation |
+| `test_analytics.py` | Analytics overview, industry/location aggregations, search history |
+| `test_retrieval_guardrails.py` | Proxy rotation/quarantine/redaction, circuit breakers, async timeout & dedup, normalization/conflicts, injection/PII/grounding gates, Maps→SERP fallback, Prometheus `/metrics`, evals |
+| `test_ai_ml_reviews.py` | ML conversion predictions, batch scoring, recommendations, 5-step AI agent & injection block, real reviews CRUD (pytest fixture DB isolation) |
+| `test_saas_features.py` | Email auth lifecycle, plan switching, personal dashboard quotas, OAuth status/`503` handling, RAG chatbot citations, live DB count query & injection block |
+
+## 4. Unmeasured Benchmarks
+- Concurrent scraping p50/p95 latency: `[TBD: Add benchmark]`
+- End-to-end RAG retrieval precision@k vs. dense embeddings: `[TBD: Add benchmark]`
+- Frontend Playwright E2E / accessibility audit: `[TBD: Add Playwright suite]`

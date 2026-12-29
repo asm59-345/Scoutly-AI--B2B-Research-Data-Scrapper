@@ -1,178 +1,240 @@
-import React from 'react';
-import { ArrowRight, Search, Globe, FileSpreadsheet, ShieldCheck, ArrowUpRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowRight, Search, ShieldCheck, FileSpreadsheet, Sparkles } from 'lucide-react';
 
-const SAMPLE_ROWS = [
-  { name: 'Example Auto Care', category: 'Auto Repair Shops', phone: '+91 522 000 0101', email: 'Listed on site', score: 75 },
-  { name: 'City Motors Service', category: 'Auto Repair Shops', phone: '+91 522 000 0142', email: 'Not listed', score: 50 },
-  { name: 'Indira Garage Works', category: 'Auto Repair Shops', phone: 'Not listed', email: 'Not listed', score: 25 },
-];
+export default function HomePage({ onLaunchWorkspace, onNavigate, onQuickSearch }) {
+  const [quickQuery, setQuickQuery] = useState('');
 
-export default function HomePage({ onLaunchWorkspace, onNavigate }) {
+  const handleQuickSubmit = (e) => {
+    e.preventDefault();
+    if (onQuickSearch && quickQuery.trim()) {
+      onQuickSearch(quickQuery.trim());
+    } else {
+      onLaunchWorkspace();
+    }
+  };
+
   return (
-    <div className="max-w-5xl mx-auto py-14 sm:py-20 space-y-24 animate-fade-in">
-      {/* Hero */}
-      <section className="space-y-10">
-        <div className="max-w-2xl space-y-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-[#94A3B8]">
-            B2B Research &amp; Lead Intelligence
-          </p>
-          <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] leading-[1.12] text-[#0F172A] dark:text-[#F8FAFC]">
-            Find local businesses and turn public details into clean lead lists.
+    <div className="max-w-6xl mx-auto py-12 sm:py-20 space-y-24 animate-fade-in">
+      {/* Split Hero: Clear in 3 seconds */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="lg:col-span-6 space-y-6">
+          <div className="inline-flex items-center space-x-2 text-xs font-medium text-[#5B50E6] dark:text-[#A59FF9]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#5B50E6] dark:bg-[#8178F6]" />
+            <span>B2B Lead Intelligence</span>
+          </div>
+
+          <h1 className="text-4xl sm:text-5xl font-semibold tracking-[-0.035em] leading-[1.08] text-[#111318] dark:text-[#F4F5F7]">
+            Discover real businesses. Build clean lead lists in minutes.
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-[#94A3B8] leading-relaxed max-w-xl">
-            Describe a market in plain English or pick an industry and city. Scoutly AI collects listings, checks public contact pages, scores completeness, and exports spreadsheet-safe CSV and Excel files.
+
+          <p className="text-base text-[#555B66] dark:text-[#A1A7B3] leading-relaxed max-w-lg">
+            Type a target market in plain English. Scoutly finds active listings, checks public contact pages, scores every lead, and exports clean spreadsheets.
           </p>
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+
+          {/* Interactive quick-start search bar */}
+          <form
+            onSubmit={handleQuickSubmit}
+            className="flex flex-col sm:flex-row gap-2.5 p-1.5 rounded-2xl bg-white dark:bg-[#13161F] border border-black/10 dark:border-white/10 shadow-sm max-w-xl"
+          >
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-[#868C98] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={quickQuery}
+                onChange={(e) => setQuickQuery(e.target.value)}
+                placeholder="e.g. Dental clinics in New Delhi"
+                className="w-full pl-10 pr-3 py-2.5 bg-transparent text-sm focus:outline-none"
+              />
+            </div>
             <button
-              onClick={onLaunchWorkspace}
-              className="px-5 py-2.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white dark:bg-[#F8FAFC] dark:hover:bg-slate-200 dark:text-[#0F172A] text-sm font-medium inline-flex items-center space-x-2 transition"
+              type="submit"
+              className="px-5 py-2.5 rounded-xl bg-[#111318] hover:bg-[#232732] dark:bg-[#F4F5F7] dark:hover:bg-white text-white dark:text-[#111318] text-sm font-medium inline-flex items-center justify-center space-x-2 shrink-0 transition"
             >
-              <span>Open workspace</span>
+              <span>Search</span>
               <ArrowRight className="w-4 h-4" />
             </button>
-            <button
-              onClick={() => onNavigate('how-it-works')}
-              className="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-[#273449] hover:bg-slate-100 dark:hover:bg-[#111827] text-sm font-medium transition"
-            >
-              How it works
-            </button>
+          </form>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+            <span>Try:</span>
+            {[
+              'Auto repair in Lucknow',
+              'Software startups in Bengaluru',
+              'Cafes in Mumbai',
+            ].map((sample) => (
+              <button
+                key={sample}
+                type="button"
+                onClick={() => (onQuickSearch ? onQuickSearch(sample) : onLaunchWorkspace())}
+                className="underline decoration-black/20 dark:decoration-white/20 underline-offset-4 hover:text-[#111318] dark:hover:text-white transition"
+              >
+                {sample}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Clean product preview built with real UI chrome (labeled as illustrative sample) */}
-        <div className="rounded-xl border border-slate-200 dark:border-[#273449] bg-white dark:bg-[#111827] overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-slate-200 dark:border-[#273449] bg-slate-50 dark:bg-[#090D18] flex items-center justify-between gap-4">
-            <div className="flex items-center space-x-2 text-xs text-slate-500 dark:text-[#94A3B8] truncate">
-              <Search className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate font-mono text-[11px]">Auto repair shops in Lucknow, Uttar Pradesh</span>
-            </div>
-            <span className="text-[11px] text-slate-400 shrink-0">Illustrative layout</span>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-[#273449] text-[11px] font-medium text-slate-500 dark:text-[#94A3B8]">
-                  <th className="py-2.5 px-4">Business</th>
-                  <th className="py-2.5 px-4">Category</th>
-                  <th className="py-2.5 px-4">Phone</th>
-                  <th className="py-2.5 px-4">Public Email</th>
-                  <th className="py-2.5 px-4 text-right">Completeness</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-[#273449]/60">
-                {SAMPLE_ROWS.map((row) => (
-                  <tr key={row.name} className="text-slate-700 dark:text-slate-200">
-                    <td className="py-3 px-4 font-medium">{row.name}</td>
-                    <td className="py-3 px-4 text-slate-500 dark:text-[#94A3B8]">{row.category}</td>
-                    <td className="py-3 px-4 font-mono text-[11px] text-slate-500 dark:text-[#94A3B8]">{row.phone}</td>
-                    <td className="py-3 px-4 text-slate-500 dark:text-[#94A3B8]">{row.email}</td>
-                    <td className="py-3 px-4 text-right font-mono text-[11px]">{row.score}%</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        {/* High-res Editorial Hero Visual */}
+        <div className="lg:col-span-6">
+          <div className="rounded-3xl overflow-hidden border border-black/[0.08] dark:border-white/[0.08] bg-[#F1EFEA] dark:bg-[#13161F] shadow-[0_24px_60px_-24px_rgba(17,19,24,0.18)]">
+            <img
+              src="/images/hero-workspace.webp"
+              alt="Scoutly AI clean business directory workspace preview"
+              className="w-full h-auto block object-cover aspect-[4/3]"
+              loading="eager"
+            />
           </div>
         </div>
       </section>
 
-      {/* Capabilities — clean 2x2 hairline grid */}
-      <section className="space-y-6">
-        <div className="space-y-1">
-          <h2 className="text-xl font-semibold tracking-[-0.02em]">What Scoutly handles</h2>
-          <p className="text-sm text-slate-500 dark:text-[#94A3B8]">Focused tools for repeatable market research without bloated dashboards.</p>
+      {/* Quiet Factual Trust Bar */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-6 border-y border-black/[0.08] dark:border-white/[0.08] py-7 text-sm">
+        {[
+          { label: '11 verticals', sub: 'Structured taxonomy' },
+          { label: 'Zero invented data', sub: 'Missing fields stay blank' },
+          { label: 'SSRF & TLS safe', sub: 'Guarded web enrichment' },
+          { label: 'CSV & Excel ready', sub: 'Formula-injection protected' },
+        ].map((stat) => (
+          <div key={stat.label} className="space-y-0.5">
+            <div className="font-semibold text-[#111318] dark:text-[#F4F5F7]">{stat.label}</div>
+            <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">{stat.sub}</div>
+          </div>
+        ))}
+      </section>
+
+      {/* Three Clear Pillars — Simple & Visual */}
+      <section className="space-y-10">
+        <div className="max-w-xl space-y-2">
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em]">
+            Everything you need. Nothing in your way.
+          </h2>
+          <p className="text-sm text-[#555B66] dark:text-[#A1A7B3]">
+            No bloated dashboards — just fast discovery, verified signals, and exportable results.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 border border-slate-200 dark:border-[#273449] rounded-xl overflow-hidden bg-white dark:bg-[#111827] divide-y sm:divide-y-0 divide-slate-200 dark:divide-[#273449]">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
-              icon: Search,
-              title: 'Structured discovery',
-              desc: 'Map natural-language prompts directly to 11 industry verticals and geographic targets before running a job.',
-            },
-            {
-              icon: Globe,
-              title: 'Public contact lookup',
-              desc: 'Inspect company contact and about pages through SSRF-guarded, TLS-verified requests to capture emails and names.',
+              icon: Sparkles,
+              title: 'Plain-English search',
+              desc: 'Ask for businesses by type and city. Scoutly maps your request into verified categories and limits automatically.',
             },
             {
               icon: ShieldCheck,
-              title: 'Source-backed records',
-              desc: 'Every lead is scored transparently on website, phone, email, and contact presence. Missing fields stay blank.',
+              title: 'ML scoring & verification',
+              desc: 'Every record gets a transparent completeness score and conversion estimate based strictly on found public data.',
             },
             {
               icon: FileSpreadsheet,
-              title: 'Clean exports & storage',
-              desc: 'Save, filter, pin, tag, and export deduplicated leads to formula-safe CSV or styled Excel workbooks.',
+              title: 'Ready-to-use lists',
+              desc: 'Pin top leads, draft outreach emails in one click, and download clean CSV or styled Excel workbooks.',
             },
-          ].map((item, idx) => (
+          ].map((card) => (
             <div
-              key={item.title}
-              className={`p-6 space-y-2 ${idx < 2 ? 'sm:border-b sm:border-slate-200 sm:dark:border-[#273449]' : ''} ${idx % 2 === 0 ? 'sm:border-r sm:border-slate-200 sm:dark:border-[#273449]' : ''}`}
+              key={card.title}
+              className="p-7 rounded-2xl bg-white dark:bg-[#13161F] border border-black/[0.08] dark:border-white/[0.08] space-y-4 hover:-translate-y-0.5 transition-transform duration-200"
             >
-              <item.icon className="w-4 h-4 text-slate-500 dark:text-[#94A3B8]" />
-              <h3 className="text-sm font-semibold">{item.title}</h3>
-              <p className="text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed">{item.desc}</p>
+              <div className="w-10 h-10 rounded-xl bg-[#F1EFEA] dark:bg-[#1D212D] flex items-center justify-center text-[#5B50E6] dark:text-[#A59FF9]">
+                <card.icon className="w-5 h-5" />
+              </div>
+              <h3 className="text-base font-semibold">{card.title}</h3>
+              <p className="text-sm text-[#555B66] dark:text-[#A1A7B3] leading-relaxed">{card.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Workflow — calm numbered columns + visual pipeline infographic */}
-      <section className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <div>
-            <h2 className="text-xl font-semibold tracking-[-0.02em]">How a run works</h2>
-            <p className="text-sm text-slate-500 dark:text-[#94A3B8] mt-1">Four predictable steps from query to spreadsheet.</p>
+      {/* Editorial Workflow Showcase with Second High-Res Image */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="lg:col-span-6 order-2 lg:order-1">
+          <div className="rounded-3xl overflow-hidden border border-black/[0.08] dark:border-white/[0.08] bg-[#F1EFEA] dark:bg-[#13161F] shadow-[0_24px_60px_-24px_rgba(17,19,24,0.16)]">
+            <img
+              src="/images/workflow-scene.webp"
+              alt="Clean business index cards and city map discovery"
+              className="w-full h-auto block object-cover aspect-[4/3]"
+              loading="lazy"
+            />
           </div>
+        </div>
+
+        <div className="lg:col-span-6 order-1 lg:order-2 space-y-8">
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-[#5B50E6] dark:text-[#A59FF9]">How it works</p>
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em]">
+              From idea to spreadsheet in three steps
+            </h2>
+          </div>
+
+          <ol className="space-y-6">
+            {[
+              { n: '01', title: 'Describe your audience', desc: 'Pick a category and city—or let the AI agent parse your sentence into search filters.' },
+              { n: '02', title: 'Verify & rank live', desc: 'Track progress as listings arrive, public contact pages are checked, and ML ranks each lead.' },
+              { n: '03', title: 'Export & reach out', desc: 'Download clean CSV/XLSX files, keep notes in your personal dashboard, or copy tailored email drafts.' },
+            ].map((step) => (
+              <li key={step.n} className="flex items-start gap-4">
+                <span className="font-mono text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#F1EFEA] dark:bg-[#1D212D] text-[#5B50E6] dark:text-[#A59FF9] shrink-0">
+                  {step.n}
+                </span>
+                <div className="space-y-1">
+                  <h3 className="text-base font-semibold">{step.title}</h3>
+                  <p className="text-sm text-[#555B66] dark:text-[#A1A7B3] leading-relaxed">{step.desc}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+
           <button
             onClick={() => onNavigate('how-it-works')}
-            className="text-xs font-medium text-slate-600 dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white inline-flex items-center space-x-1"
+            className="text-sm font-medium text-[#111318] dark:text-[#F4F5F7] underline underline-offset-4 decoration-black/25 dark:decoration-white/25 hover:decoration-[#5B50E6] inline-flex items-center space-x-1.5"
           >
-            <span>Full walkthrough</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            <span>See full system walkthrough</span>
+            <ArrowRight className="w-4 h-4" />
           </button>
-        </div>
-
-        <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-[#273449] bg-white">
-          <img src="/infographics/pipeline-flow.svg" alt="Scoutly AI end-to-end research pipeline" className="w-full h-auto block" />
-        </div>
-
-        <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-[#273449]">
-          <img src="/infographics/architecture-overview.svg" alt="Scoutly AI production architecture diagram" className="w-full h-auto block" />
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 border-t border-slate-200 dark:border-[#273449] pt-6">
-          {[
-            { n: '01', title: 'Describe market', desc: 'Type a plain-English query or choose categories and city directly.' },
-            { n: '02', title: 'Confirm scope', desc: 'Review mapped subcategories, city, result limit, and browser mode.' },
-            { n: '03', title: 'Collect & enrich', desc: 'Track live logs and stop safely anytime if you already have enough leads.' },
-            { n: '04', title: 'Review & export', desc: 'Filter saved records, add notes or tags, draft emails, and download CSV/XLSX.' },
-          ].map((s) => (
-            <div key={s.n} className="space-y-1.5">
-              <span className="font-mono text-[11px] text-slate-400">{s.n}</span>
-              <h3 className="text-sm font-semibold">{s.title}</h3>
-              <p className="text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed">{s.desc}</p>
-            </div>
-          ))}
         </div>
       </section>
 
-      {/* Restrained CTA */}
-      <section className="rounded-xl border border-slate-200 dark:border-[#273449] bg-white dark:bg-[#111827] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-base font-semibold">Start a research run</h2>
-          <p className="text-xs text-slate-500 dark:text-[#94A3B8] mt-1">
-            Connects directly to your local FastAPI engine and SQLite lead store.
+      {/* Clean Visual Diagram Section */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold tracking-[-0.02em]">Under the hood</h2>
+          <button
+            onClick={() => onNavigate('faq')}
+            className="text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111318] dark:hover:text-white"
+          >
+            Read Q&amp;A →
+          </button>
+        </div>
+        <div className="rounded-2xl overflow-hidden border border-black/[0.08] dark:border-white/[0.08] bg-white">
+          <img src="/infographics/pipeline-flow.svg" alt="Scoutly AI end-to-end research pipeline" className="w-full h-auto block" loading="lazy" />
+        </div>
+      </section>
+
+      {/* Simple Closing CTA */}
+      <section className="rounded-3xl bg-[#111318] dark:bg-[#13161F] border border-white/[0.08] text-white px-8 py-12 sm:px-14 sm:py-14 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="space-y-2 max-w-lg">
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em]">
+            Start building better lead lists today.
+          </h2>
+          <p className="text-sm text-slate-300">
+            Free locally with email sign-in, personal dashboards, and clean exports.
           </p>
         </div>
-        <button
-          onClick={onLaunchWorkspace}
-          className="px-5 py-2.5 rounded-lg bg-[#635BDB] dark:bg-[#7567F8] hover:bg-[#6655E8] text-white text-xs font-medium inline-flex items-center justify-center space-x-1.5 shrink-0 transition"
-        >
-          <span>Open workspace</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
+        <div className="flex flex-wrap gap-3 shrink-0">
+          <button
+            onClick={onLaunchWorkspace}
+            className="px-6 py-3 rounded-xl bg-white text-[#111318] hover:bg-slate-100 text-sm font-medium inline-flex items-center space-x-2 transition"
+          >
+            <span>Open workspace</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => onNavigate('pricing')}
+            className="px-6 py-3 rounded-xl border border-white/20 hover:bg-white/10 text-white text-sm font-medium transition"
+          >
+            View pricing
+          </button>
+        </div>
       </section>
     </div>
   );

@@ -6,25 +6,30 @@
   html {
     scroll-behavior: smooth;
     font-size: 16.5px;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   }
 
   body {
-    @apply bg-[#F8FAFC] text-[#0F172A] dark:bg-[#090D18] dark:text-[#F8FAFC] antialiased transition-colors duration-200;
+    @apply bg-[#FAF9F6] text-[#111318] dark:bg-[#0B0D12] dark:text-[#F4F5F7] antialiased transition-colors duration-200;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
+  ::selection {
+    @apply bg-[#5B50E6]/20 text-[#111318] dark:text-white;
+  }
+
   *:focus-visible {
-    @apply outline-none ring-2 ring-[#635BDB] dark:ring-[#7567F8] ring-offset-2 ring-offset-[#F8FAFC] dark:ring-offset-[#090D18];
+    @apply outline-none ring-2 ring-[#5B50E6] dark:ring-[#8178F6] ring-offset-2 ring-offset-[#FAF9F6] dark:ring-offset-[#0B0D12];
   }
 }
 
 @layer utilities {
   .animate-fade-in {
-    animation: scoutlyFadeIn 0.2s ease-out both;
+    animation: scoutlyFadeIn 0.25s ease-out both;
   }
 
   .animate-slide-up {
-    animation: scoutlySlideUp 0.22s ease-out both;
+    animation: scoutlySlideUp 0.25s ease-out both;
   }
 }
 
@@ -34,7 +39,7 @@
 }
 
 @keyframes scoutlySlideUp {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 

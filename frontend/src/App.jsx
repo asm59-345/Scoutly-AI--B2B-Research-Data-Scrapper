@@ -545,7 +545,7 @@ export default function App() {
   const isJobActive = activeJobId && (jobStatusText === 'Running' || jobStatusText === 'Queued');
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#090D18] text-[#0F172A] dark:text-[#F8FAFC] font-sans flex flex-col">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0B0D12] text-[#111318] dark:text-[#F4F5F7] font-sans flex flex-col">
       {/* Toast */}
       {toast && (
         <div
@@ -675,7 +675,17 @@ export default function App() {
         {mainMode === 'public' ? (
           <div className="flex-1 overflow-y-auto">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              {publicRoute === 'home' && <HomePage onLaunchWorkspace={() => navigate('workspace')} onNavigate={navigate} />}
+              {publicRoute === 'home' && (
+                <HomePage
+                  onLaunchWorkspace={() => navigate('workspace')}
+                  onNavigate={navigate}
+                  onQuickSearch={(q) => {
+                    setNlPrompt(q);
+                    navigate('workspace');
+                    handleParsePrompt(q);
+                  }}
+                />
+              )}
               {publicRoute === 'about' && <AboutPage onLaunchWorkspace={() => navigate('workspace')} />}
               {publicRoute === 'services' && <ServicesPage onLaunchWorkspace={() => navigate('workspace')} />}
               {publicRoute === 'how-it-works' && <HowItWorksPage onLaunchWorkspace={() => navigate('workspace')} />}

@@ -1,58 +1,27 @@
-# Product Requirements Document (PRD) — Scoutly AI
+# Scoutly AI — Product Requirements Document (PRD)
 
-**Product Name:** Scoutly AI — B2B Research & Lead Intelligence  
-**Tagline:** "Discover businesses. Research smarter. Find better prospects."  
-**Document Version:** 1.0.0  
-**Status:** Implemented & Verified  
+## 1. Product Vision
+**Scoutly AI** is an evidence-grounded B2B research and lead intelligence workspace that turns plain-English market requests into structured, scored, exportable prospect lists—without fabricating contacts or metrics.
 
----
+## 2. Target Users
+- B2B sales teams & SDRs building targeted local prospect lists.
+- Marketing agencies researching niche verticals by geography.
+- Market analysts & founders evaluating city/vertical coverage gaps.
 
-## 1. Vision & Executive Summary
+## 3. Implemented Scope (v1.2)
+- Warm-editorial public website (`Home`, `About`, `Services`, `How It Works`, `Pricing`, `Reviews`, `Q&A`) with dark/light/system themes and `Inter` typography.
+- Home hero quick-search bar forwarding prompts straight into Workspace parsing.
+- Email authentication (PBKDF2-SHA256 + hashed sessions) required in the UI to launch scraping jobs; env-configured OAuth for Google/LinkedIn/GitHub.
+- Personalized Dashboard (`#/dashboard`) displaying individual jobs, quota progress bar, and plan switching (`starter`/`growth`/`enterprise`).
+- Prospecting Workspace with 11 `MASTER_TAXONOMY` verticals, saved search presets, 5-step AI Agent panel, and Live Engine polling/cancellation.
+- Saved Leads store with search, pin/email filters, sorting, pagination, bulk pin/tag/delete, 3-tab Lead Drawer (Overview, Outreach, Notes/Tags), CSV & `.xlsx` downloads.
+- Analytics & ML page with interactive conversion-tier SVG donut chart, category/city bars, conversion predictions, coverage-gap vertical recommendations, and clickable run history.
+- Floating RAG support assistant over docs/FAQs and live DB counts.
+- Real SQLite-persisted 1–5 star reviews & feedback (no fabricated testimonials).
 
-Scoutly AI transforms manual sales prospecting and fragmented lead hunting into an automated, AI-guided intelligence engine. By automating discovery across local commerce, professional hubs, and corporate verticals—and validating publicly indexed contact points via website enrichment—Scoutly AI delivers structured, validated lead matrices for B2B development teams.
-
----
-
-## 2. Target Users & Personas
-
-1. **B2B Outbound Sales & SDR Teams:**
-   - Need reliable phone numbers, validated direct emails, and verified decision-maker names (CEO, Owner, Founder).
-2. **Growth Marketers & Agencies:**
-   - Need localized target lists across niche industry verticals (e.g., diagnostic labs, automotive workshops, tech startups).
-3. **Market Researchers & Analysts:**
-   - Require geographic coverage metrics, presence of digital footprint, and structured export data (CSV/Excel).
-
----
-
-## 3. Core Features & Capabilities
-
-### 3.1 Grounded AI Research Workspace
-- **Natural Language Parsing:** Converts plain-English queries (e.g. *"Find independent automotive service businesses in Lucknow"*) into validated schema parameters.
-- **Strict Taxonomy Matching:** Queries are mapped to the 11-category Master Taxonomy without hallucinating fake verticals.
-
-### 3.2 Real-Time Automated Extraction Pipeline
-- Headless Selenium automation extracting verified business entities directly from maps and directories.
-- Streamed execution logs and live record updates delivered asynchronously via polling without page refreshes.
-
-### 3.3 Deep Website Enrichment & Validation
-- Crawls company homepages, `/contact`, `/about`, and `/team` subpages.
-- Extracts decision-maker names using executive regex heuristics (Founder, CEO, Director, Partner).
-- Extracts public corporate emails prioritizing executive keywords (`owner@`, `ceo@`, `info@`).
-
-### 3.4 Lead Scoring & Detail Drawer
-- Transparent 100-point explainability score (Domain presence, telephone reachability, email discovery, decision-maker name).
-- Profile drawer with source provenance links and evidence-grounded AI summarization.
-
-### 3.5 DevSecOps & Enterprise Controls
-- **SSRF Defense:** Prevents server-side request forgery by blocking private IP ranges, loopback, and cloud metadata IPs (`169.254.169.254`).
-- **Spreadsheet Sanitization:** Neutralizes formula injection vulnerabilities (CWE-1236) on CSV exports.
-- **Data Persistence:** SQLite/SQLAlchemy database models for durable storage across service restarts.
-
----
-
-## 4. Success Metrics
-
-- **Zero API Contract Regressions:** 100% backward compatibility on `/api/categories`, `/api/scrape/start`, and `/api/scrape/status/{job_id}`.
-- **Pipeline Reliability:** 100% test pass rate across unit, contract, sanitization, and SSRF security suites.
-- **Data Integrity:** Strict grounding guarantee—no hallucinated contact info, revenues, or company sizes.
-
+## 4. Planned Roadmap
+- Server-enforced multi-tenant row isolation across all workspace endpoints.
+- Live Stripe Checkout webhooks replacing local plan switching.
+- CRM funnel outcome labels (`won`/`lost`) for calibrated ML conversion training.
+- Celery + Redis distributed worker queue & PostgreSQL production deployment.
+- Playwright E2E and accessibility CI suite.

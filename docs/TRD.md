@@ -1,42 +1,21 @@
-# Technical Requirements Document (TRD) — Scoutly AI
+# Scoutly AI — Technical Requirements Document (TRD)
 
-**Version:** 1.0.0  
-**Stack:** FastAPI (Python 3.11+) + React 18 / Vite 5 / TailwindCSS 3  
+## 1. Runtime & Dependencies
+- **Backend (`backend/requirements.txt`):** Python 3.11+ (tested locally on 3.14.7), `fastapi>=0.110.0`, `uvicorn>=0.28.0`, `selenium>=4.18.1`, `webdriver-manager>=4.0.1`, `beautifulsoup4>=4.12.3`, `requests>=2.31.0`, `pandas>=2.2.1`, `openpyxl>=3.1.2`, `pydantic>=2.6.4`, `sqlalchemy>=2.0.0`, `pytest>=8.0.0`, `httpx>=0.27.0`.
+- **Frontend (`frontend/package.json`):** React `^18.2.0`, `react-dom`, `lucide-react ^1.64.0`, Vite `^5.2.0`, TailwindCSS `^3.4.3`, PostCSS/Autoprefixer.
 
----
+## 2. Core Interfaces & Contracts
+- **Legacy Preservation:** `GET /api/categories`, `POST /api/scrape/start` (`JOB_<timestamp>` ID format with collision suffix), `GET /api/scrape/status/{job_id}`.
+- **Provider Abstraction:** `backend/providers/base.py:DiscoveryProvider` (`search_and_extract`, `shutdown`).
+- **Retrieval Contract:** `RetrieveRequest` / `NormalizedLead` / `RawSnapshotSchema` in `backend/schemas/intelligence.py`.
+- **Plan Catalog:** `starter` (100 leads / 15 jobs), `growth` (2,500 leads / 200 jobs), `enterprise` (25,000 leads / 2,000 jobs) in `backend/services/auth_service.py`.
 
-## 1. Technical Architecture & Technology Choices
+## 3. Reliability, Security & Failure Handling
+- **Concurrency Defaults (`core/config.py`):** `MAX_CONCURRENT_REQUESTS=6`, `PER_DOMAIN_RATE_LIMIT_RPS=1.0`, `REQUEST_TIMEOUT_SECONDS=12.0`, `CIRCUIT_FAILURE_THRESHOLD=3`, `CIRCUIT_RESET_SECONDS=60.0`, `EXECUTOR_MAX_WORKERS=2`.
+- **Proxy Handling:** `403`/`429` trigger quarantine (`PROXY_QUARANTINE_SECONDS=300`); `5xx`/errors trigger cooldown (`PROXY_COOLDOWN_SECONDS=60`) with jittered exponential backoff and `Retry-After` parsing.
+- **Restart Recovery:** `recover_stale_jobs()` marks orphaned `Running` jobs as `Failed` on FastAPI lifespan startup; `coordinator.shutdown()` cleans up executor workers on shutdown.
+- **Data Integrity:** `dedup_key = SHA256(alnum(firm_name)::alnum(city)::alnum(website))`; `raw_snapshots` store SHA-256 content hashes; `entity_versions` track idempotent updates.
 
-| Component | Technology | Rationale |
-|-----------|-----------|-----------|
-| **Backend Framework** | FastAPI `0.110.0` | Asynchronous high-performance REST engine with Pydantic validation. |
-| **Persistence / ORM** | SQLAlchemy `2.0+` & SQLite | Lightweight, zero-config local ACID persistence with seamless PostgreSQL upgrade path. |
-| **Browser Automation** | Selenium `4.18+` / Chrome | Dynamic feed extraction and JavaScript rendering for Google Maps listings. |
-| **Web Scraping & Enrichment**| BeautifulSoup4 & Requests | Fast DOM parsing for contact extraction (`/contact`, `/about`). |
-| **Frontend Framework** | React `18.2+` + Vite `5.2+` | Modern reactive UI with fast build and HMR tooling. |
-| **Styling & Design System** | TailwindCSS `3.4+` + Lucide Icons | Accessible, responsive design with dark/light mode token architecture. |
-| **Safety & DevSecOps** | Custom SSRF & Sanitization modules | RFC1918 + Cloud metadata blocking; CSV formula injection defense. |
-
----
-
-## 2. API & Data Contracts
-
-### 2.1 Preserved Legacy Contracts
-1. `GET /api/categories` -> Returns dictionary of 11 industry verticals with subcategories.
-2. `POST /api/scrape/start` -> Enqueues background worker, returns `{"job_id": "JOB_<timestamp>", "status": "Initiated"}`.
-3. `GET /api/scrape/status/{job_id}` -> Returns `{"status": "...", "logs": [...], "records": [...]}`.
-
-### 2.2 Extended v1 Contracts
-1. `POST /api/v1/research/parse-prompt` -> Converts natural-language strings to structured taxonomy items.
-2. `POST /api/v1/leads/summarize` -> Computes grounded textual overview based strictly on verified attributes.
-3. `GET /api/v1/leads/saved` -> Retrieves durable leads from SQLite database with confidence scores.
-4. `GET /api/health` -> System health and DB connectivity monitoring.
-
----
-
-## 3. Security Requirements
-
-- **CORS:** Configurable via `ALLOWED_ORIGINS` environment variable.
-- **SSRF Prevention:** Hostname and DNS resolution verification blocking `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `127.0.0.0/8`, and `169.254.169.254`.
-- **CSV Formula Injection:** Leading `=, +, -, @, \t, \r` prepended with `'` prior to export.
-
+## 4. Constraints & Known Gaps
+- `contact_evidence`, `research_projects`, `export_artifacts`, and `audit_logs` tables exist in `models.py` as reserved schema (extended routes use `raw_snapshots`, `entity_versions`, `intelligence_audit_events`).
+- Unmeasured throughput/latency benchmarks are marked `[TBD: Add benchmark]` in `README.md` and `TESTING.md`.

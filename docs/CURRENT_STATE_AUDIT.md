@@ -1,3 +1,5 @@
+> **Historical Baseline Notice:** This document preserves the initial pre-redesign repository audit (2026-10-29) for traceability. For the current live implementation (50 routes, 16 ORM tables, 43 passing tests, warm-editorial frontend), see [`../README.md`](../README.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SYSTEM_DESIGN.md`](SYSTEM_DESIGN.md), and [`API.md`](API.md).
+
 # Current State Repository Audit — Lead Harvester / GestureAI
 
 **Audit Date:** 2026-10-29  
