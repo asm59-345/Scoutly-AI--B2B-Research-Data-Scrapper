@@ -25,6 +25,7 @@ import {
 
 import {
   apiFetch,
+  apiUrl,
   getLeadKey,
   exportLeadsToCsv,
   formatLeadSummary,
@@ -644,7 +645,7 @@ export default function App() {
                   <button onClick={() => navigate('about')} className="hover:underline">About</button>
                   <button onClick={() => navigate('services')} className="hover:underline">Services</button>
                   <button onClick={() => navigate('how-it-works')} className="hover:underline">How It Works</button>
-                  <a href="/docs" target="_blank" rel="noreferrer" className="hover:underline">API Docs</a>
+                  <a href={apiUrl('/docs')} target="_blank" rel="noreferrer" className="hover:underline">API Docs</a>
                 </div>
               </div>
             </footer>
