@@ -9,9 +9,25 @@ services:
     envVars:
       - key: APP_ENV
         value: production
-      - key: SCRAPER_HEADLESS
-        value: "true"
+      - key: FRONTEND_URL
+        value: https://scoutly-ai-b2b-research-data-scrapp-ashen.vercel.app
+      - key: ALLOWED_ORIGINS
+        value: https://scoutly-ai-b2b-research-data-scrapp-ashen.vercel.app
       - key: ALLOWED_ORIGIN_REGEX
         value: https://.*\.vercel\.app
+      - key: DATABASE_URL
+        fromDatabase:
+          name: scoutly-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SCRAPER_HEADLESS
+        value: "true"
       - key: REQUIRE_AUTH_FOR_SCRAPING
         value: "true"
+
+databases:
+  - name: scoutly-db
+    databaseName: scoutly
+    user: scoutly
+    plan: free

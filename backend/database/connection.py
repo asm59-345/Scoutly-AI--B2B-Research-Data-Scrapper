@@ -1,29 +1,55 @@
 """
 Database connection and session management for Scoutly AI.
-Uses SQLite by default for zero-config local persistence and supports PostgreSQL
-via DATABASE_URL (automatically normalizes legacy postgres:// scheme for SQLAlchemy 2).
+Uses PostgreSQL in production via DATABASE_URL (automatically normalizes legacy
+postgres:// scheme for SQLAlchemy 2) and falls back to SQLite for local dev.
 """
 
 import os
 import hashlib
+import logging
 from typing import Generator
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
 from database.models import Base
 
-_raw_db_url = os.environ.get("DATABASE_URL", "sqlite:///scoutly.db").strip()
+logger = logging.getLogger("scoutly.db")
+
+_app_env = os.environ.get("APP_ENV", "development").strip().lower()
+_raw_db_url = os.environ.get("DATABASE_URL", "").strip()
+
 if _raw_db_url.startswith("postgres://"):
     _raw_db_url = "postgresql://" + _raw_db_url[len("postgres://"):]
-DB_PATH = _raw_db_url
+
+if not _raw_db_url:
+    if _app_env == "production":
+        logger.warning(
+            "DATABASE_URL is not set in production mode; falling back to local SQLite "
+            "(ephemeral on container hosts). Set DATABASE_URL to PostgreSQL for persistence."
+        )
+    DB_PATH = "sqlite:///scoutly.db"
+else:
+    DB_PATH = _raw_db_url
+
+IS_SQLITE = DB_PATH.startswith("sqlite")
+IS_POSTGRES = DB_PATH.startswith("postgresql")
 
 engine = create_engine(
     DB_PATH,
-    connect_args={"check_same_thread": False} if DB_PATH.startswith("sqlite") else {},
+    connect_args={"check_same_thread": False} if IS_SQLITE else {},
     pool_pre_ping=True,
+    pool_recycle=300 if not IS_SQLITE else -1,
     echo=False,
 )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+
+def get_db_dialect() -> str:
+    if IS_POSTGRES:
+        return "postgresql"
+    if IS_SQLITE:
+        return "sqlite"
+    return DB_PATH.split(":", 1)[0]
 
 
 def init_db():

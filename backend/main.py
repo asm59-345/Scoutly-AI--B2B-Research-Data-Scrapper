@@ -14,7 +14,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from scraper_core import MASTER_TAXONOMY
-from database.connection import init_db, get_db
+from database.connection import init_db, get_db, get_db_dialect, IS_POSTGRES
 from database.models import ResearchJob, LeadRecord, SavedSearch, User
 import database.models_extended  # noqa: F401 — register additive snapshot/version/audit/soft-delete tables
 from core.concurrency import coordinator
@@ -62,9 +62,12 @@ app = FastAPI(
 # CORS Configuration — never combine wildcard origin with allow_credentials=True
 _raw_origins = os.environ.get(
     "ALLOWED_ORIGINS",
-    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:80,http://127.0.0.1:80",
+    "http://localhost:5173,http://127.0.0.1:5173,https://scoutly-ai-b2b-research-data-scrapp-ashen.vercel.app",
 )
-ALLOWED_ORIGINS = [o.strip() for o in _raw_origins.split(",") if o.strip()]
+ALLOWED_ORIGINS = [o.strip().rstrip("/") for o in _raw_origins.split(",") if o.strip()]
+_frontend_url = os.environ.get("FRONTEND_URL", "").strip().rstrip("/")
+if _frontend_url and _frontend_url not in ALLOWED_ORIGINS:
+    ALLOWED_ORIGINS.append(_frontend_url)
 _origin_regex = os.environ.get("ALLOWED_ORIGIN_REGEX", r"https://.*\.vercel\.app").strip() or None
 _allow_credentials = "*" not in ALLOWED_ORIGINS
 app.add_middleware(
@@ -101,7 +104,7 @@ def root():
         "service": "Scoutly AI — B2B Research & Lead Intelligence",
         "version": "1.2.0",
         "status": "online",
-        "frontend_ui": os.environ.get("FRONTEND_URL", "http://127.0.0.1:5173"),
+        "frontend_ui": os.environ.get("FRONTEND_URL") or None,
         "documentation": "/docs",
         "health": "/api/health",
     }
@@ -255,8 +258,9 @@ class SavedSearchCreate(BaseModel):
 
 @app.get("/api/health")
 def health_check(db: Session = Depends(get_db)):
-    """Health check endpoint with live SQLite connectivity probe."""
-    db_status = "sqlite_connected"
+    """Health check endpoint with live database connectivity probe."""
+    dialect = get_db_dialect()
+    db_status = f"{dialect}_connected"
     overall = "healthy"
     try:
         db.execute(text("SELECT 1"))
@@ -267,8 +271,10 @@ def health_check(db: Session = Depends(get_db)):
         "status": overall,
         "service": "Scoutly AI Engine",
         "version": "1.2.0",
+        "environment": os.environ.get("APP_ENV", "development"),
         "timestamp": time.time(),
         "database": db_status,
+        "storage_persistent": IS_POSTGRES,
     }
 
 

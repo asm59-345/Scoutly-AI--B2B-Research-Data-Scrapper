@@ -26,6 +26,7 @@ import {
 import {
   apiFetch,
   apiUrl,
+  isApiConfigured,
   getLeadKey,
   exportLeadsToCsv,
   formatLeadSummary,
@@ -185,11 +186,23 @@ export default function App() {
 
   const [systemHealth, setSystemHealth] = useState(null);
   const fetchHealth = useCallback(async () => {
+    if (!isApiConfigured()) {
+      setSystemHealth({
+        status: 'not_configured',
+        database: 'unreachable',
+        message: 'VITE_API_BASE_URL is not set in Vercel Environment Variables.',
+      });
+      return;
+    }
     try {
       const data = await apiFetch('/api/health');
       setSystemHealth(data);
-    } catch {
-      setSystemHealth({ status: 'offline', database: 'unreachable' });
+    } catch (err) {
+      setSystemHealth({
+        status: 'offline',
+        database: 'unreachable',
+        message: err.message || 'Backend API is unreachable.',
+      });
     }
   }, []);
 
@@ -199,7 +212,7 @@ export default function App() {
 
   // Taxonomy & Search State
   const [taxonomy, setTaxonomy] = useState({});
-  const [taxonomyFallback, setTaxonomyFallback] = useState(false);
+  const [taxonomyError, setTaxonomyError] = useState('');
   const [selectedGroup, setSelectedGroup] = useState('');
   const [subCategories, setSubCategories] = useState([]);
   const [chosenSubs, setChosenSubs] = useState([]);
@@ -227,24 +240,21 @@ export default function App() {
     }
   }, []);
 
+  const loadTaxonomy = useCallback(async () => {
+    setTaxonomyError('');
+    try {
+      const data = await apiFetch('/api/categories');
+      setTaxonomy(data || {});
+    } catch (err) {
+      setTaxonomy({});
+      setTaxonomyError(err.message || 'Unable to load categories from backend.');
+    }
+  }, []);
+
   useEffect(() => {
-    apiFetch('/api/categories')
-      .then(data => {
-        setTaxonomy(data);
-        setTaxonomyFallback(false);
-      })
-      .catch(() => {
-        setTaxonomyFallback(true);
-        setTaxonomy({
-          '1': { name: 'Food & Beverage', sub: ['Restaurants', 'Coffee Shops', 'Bakeries', 'Cafes', 'Bars'] },
-          '2': { name: 'Lifestyle & Wellness', sub: ['Salons', 'Gymnasium', 'Spa & Wellness Centres'] },
-          '3': { name: 'Automotive', sub: ['Car Dealerships', 'Auto Repair Shops', 'Car Wash Centers'] },
-          '4': { name: 'Health & Medicine', sub: ['Hospitals', 'Diagnostic Labs', 'Pharmacies', 'Dental Clinics'] },
-          '7': { name: 'Corporate & Tech', sub: ['Startups', 'IT Service Providers', 'Software Companies'] },
-        });
-      });
+    loadTaxonomy();
     loadSavedSearches();
-  }, [loadSavedSearches]);
+  }, [loadTaxonomy, loadSavedSearches]);
 
   // Active Job & Polling (persisted across refresh)
   const [activeJobId, setActiveJobId] = useState(() => localStorage.getItem('scoutly_active_job') || null);
@@ -712,18 +722,23 @@ export default function App() {
             />
 
             <main className="flex-1 overflow-y-auto p-5 lg:p-8 space-y-6">
-              {/* Offline Banner */}
-              {systemHealth?.status === 'offline' && (
+              {/* Disconnected / Unconfigured Banner */}
+              {(systemHealth?.status === 'offline' || systemHealth?.status === 'not_configured') && (
                   <div className="max-w-6xl mx-auto p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300 flex items-center justify-between gap-3">
                     <span className="flex items-center space-x-2">
                       <AlertTriangle className="w-4 h-4 shrink-0" />
                       <span>
-                        {['localhost', '127.0.0.1'].includes(window.location.hostname)
-                          ? 'Backend API is unreachable. Start FastAPI on port 8000 (or configure VITE_API_BASE_URL).'
-                          : 'Backend URL not connected. Deploy backend/ via Render/Railway/Cloud Run and set VITE_API_BASE_URL in Vercel.'}
+                        {systemHealth.status === 'not_configured'
+                          ? 'Backend URL not configured. Deploy backend/ on Render or Railway, then set VITE_API_BASE_URL in Vercel and redeploy.'
+                          : (systemHealth.message || 'Backend API is unreachable.')}
                       </span>
                     </span>
-                    <button onClick={fetchHealth} className="underline font-semibold shrink-0">Retry</button>
+                    <button
+                      onClick={() => { fetchHealth(); loadTaxonomy(); loadSavedSearches(); }}
+                      className="underline font-semibold shrink-0"
+                    >
+                      Retry
+                    </button>
                   </div>
               )}
 
@@ -883,8 +898,8 @@ export default function App() {
                               <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-[#94A3B8]">
                                 Target Industry Vertical
                               </label>
-                              {taxonomyFallback && (
-                                <span className="text-[10px] text-amber-500 font-semibold">Offline subset (5/11)</span>
+                              {taxonomyError && (
+                                <span className="text-[10px] text-rose-500 font-semibold">Unavailable — backend disconnected</span>
                               )}
                             </div>
                             <select

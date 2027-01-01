@@ -6,6 +6,7 @@ for Google, LinkedIn, and GitHub without hardcoding credentials.
 """
 
 import hashlib
+import hmac
 import os
 import secrets
 import uuid
@@ -45,6 +46,9 @@ def verify_password(password: str, stored: str) -> bool:
 
 
 def _hash_token(raw_token: str) -> str:
+    secret_key = os.environ.get("SECRET_KEY", "").strip()
+    if secret_key:
+        return hmac.new(secret_key.encode("utf-8"), raw_token.encode("utf-8"), hashlib.sha256).hexdigest()
     return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
 
 
@@ -137,7 +141,10 @@ def logout_token(db: Session, authorization: Optional[str]) -> None:
 
 def build_oauth_redirect(provider: str) -> Dict[str, Any]:
     p = provider.lower()
-    callback = os.environ.get("OAUTH_CALLBACK_URL", "http://127.0.0.1:5173/#/auth")
+    callback = os.environ.get("OAUTH_CALLBACK_URL", "")
+    if not callback:
+        fe = os.environ.get("FRONTEND_URL", "").strip().rstrip("/")
+        callback = f"{fe}/#/auth" if fe else "http://127.0.0.1:5173/#/auth"
     state = secrets.token_urlsafe(16)
     configs = {
         "google": (

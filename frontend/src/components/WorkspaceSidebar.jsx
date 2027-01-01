@@ -29,7 +29,13 @@ export default function WorkspaceSidebar({
   ];
 
   const isHealthy = systemHealth?.status === 'healthy';
-  const statusLabel = !systemHealth ? 'Checking' : isHealthy ? 'Online' : 'Offline';
+  const statusLabel = !systemHealth
+    ? 'Checking'
+    : isHealthy
+    ? 'Online'
+    : systemHealth.status === 'not_configured'
+    ? 'No API URL'
+    : 'Offline';
   const dotColor = !systemHealth ? 'bg-amber-400' : isHealthy ? 'bg-emerald-500' : 'bg-rose-500';
 
   return (

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Shield, RefreshCw, Sun, Moon, Monitor, FileSpreadsheet, Download } from 'lucide-react';
-import { apiFetch, apiUrl } from '../api/client';
+import { apiFetch, apiUrl, getApiBaseLabel } from '../api/client';
 
 export default function SettingsView({
   themePref,
@@ -33,7 +33,7 @@ export default function SettingsView({
   }, []);
 
   const isHealthy = systemHealth?.status === 'healthy';
-  const dbOk = systemHealth?.database === 'sqlite_connected';
+  const dbOk = Boolean(systemHealth?.database && systemHealth.database.endsWith('_connected'));
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto animate-fade-in">
@@ -64,9 +64,15 @@ export default function SettingsView({
 
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#182235] border border-slate-200 dark:border-[#273449]">
             <div className="text-[10px] font-bold uppercase text-slate-400">Database Connectivity</div>
-            <div className="text-base font-bold mt-1">SQLite (scoutly.db)</div>
+            <div className="text-base font-bold mt-1">
+              {systemHealth?.database?.startsWith('postgresql') ? 'PostgreSQL' : systemHealth?.database?.startsWith('sqlite') ? 'SQLite' : 'Database'}
+            </div>
             <div className={`text-xs font-mono mt-1 ${dbOk ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}`}>
               Status: {systemHealth?.database || 'unreachable'}
+              {systemHealth?.environment === 'production' && systemHealth?.storage_persistent === false ? ' (ephemeral!)' : ''}
+            </div>
+            <div className="text-[10px] text-slate-400 font-mono mt-2 truncate" title={getApiBaseLabel()}>
+              API: {getApiBaseLabel()}
             </div>
           </div>
         </div>
